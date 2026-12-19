@@ -141,6 +141,12 @@ p{margin:0 0 10px}
 .vpick button[aria-pressed=true]{border-color:var(--grn);background:#22c55e22}
 .pick{border:2px solid var(--grn)}
 .drag{display:none!important}
+.goal{background:#000a;border:2px solid #ffd34d;color:#ffd34d;border-radius:999px;padding:4px 14px;font:800 20px 'Russo One',sans-serif;white-space:nowrap}
+.goal.got{background:#ffd34d;color:#1a1300;animation:bump .5s}
+.fly{position:fixed;z-index:60;pointer-events:none;font:800 30px 'Russo One',sans-serif;color:#ffd34d;text-shadow:0 2px 6px #000;transform:translate(-50%,-50%);animation:fly .95s cubic-bezier(.5,0,.8,.6) forwards}
+@keyframes fly{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-90%) scale(1.25)}100%{opacity:.9;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6)}}
+.coins.bump{animation:bump .45s}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .confetti i{position:absolute;top:-20px;width:16px;height:9px;border-radius:2px;animation:fall 2.2s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
@@ -181,7 +187,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
         <div class="vpick" id="vpick">
       <button data-vt="race" aria-pressed="true"><i class="ve">🏎️</i><b>Raceauto</b></button>
       <button data-vt="tractor" aria-pressed="false"><i class="ve">🚜</i><b>Tractor</b></button>
-      <button data-vt="truck" aria-pressed="false"><i class="ve">🚚</i><b>Vrachtwagen</b></button>
+      <button data-vt="jeep" aria-pressed="false"><i class="ve">🚙</i><b>Jeep</b></button>
     </div>
     <p><button class="go" id="vOk">✔ Kies deze!</button></p>
   </div>
@@ -230,7 +236,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
       <h3>Waarom het zo werkt</h3>
       <p>De app volgt wat pianopedagogen aanraden: eerst een paar <b>ankernoten</b> (middelste C, de G van de vioolsleutel, de F van de bassleutel), daarna <b>stapjes en sprongetjes</b> vanaf die ankers lezen in plaats van ezelsbruggetjes. Elke set is klein en groeit langzaam. Elk level gaat in vier kleine stappen, zodat de hulp stukje bij beetje verdwijnt: <b>1. kijken en spelen</b> (naam erbij en de toets licht op in de schermpiano), <b>2. op je eigen piano</b> (naam erbij, schermpiano weg), <b>3. zelf lezen</b> (7 van de 10), <b>4. racerit</b> (8 van de 10, binnen een minuut). Stap 1 en 2 zijn altijd gehaald als je ze uitspeelt: eerst succes, dan uitdaging. Noten die vaak misgaan komen vaker langs. Bij twee keer mis komt de hulp vanzelf, met de dichtstbijzijnde ankernoot.</p>
       <p>De auto groeit mee met elke ster (12 bouwstappen, van roestig wrak tot raketmotoren en fantasievelgen). Munten zijn bewust schaars: 1 munt per noot die hij zelf meteen goed leest (niet in de hulpstap), 5 bij een nieuwe ster, en munten pakken in de bonusrit, die alleen na een nieuwe ster komt (of bij vrij rijden met hoogstens 3 fouten). Daarmee kiest hij zelf lak, velgen, neon, vlammen, en binnenin: opknappen, racestoelen en gadgets. De complimenten gaan over aanpak: rustig kijken, doorzetten, hulp vragen.</p>
-      <h3>Voorlezen</h3><p>Met <b>Voorlezen</b> (bovenaan, per speler) leest een langzame Nederlandse stem de opdracht, de complimenten en de hulp voor. Handig voor wie nog niet leest. Tijdens het voorlezen luistert de microfoon even niet. Op de iPad gebruikt hij de Nederlandse stem van het apparaat; die kun je mooier maken via Instellingen, Toegankelijkheid, Gesproken materiaal, Stemmen, Nederlands.</p>
+      <h3>Voorlezen</h3><p>Met de luidspreker-knop bovenaan (per speler) leest een Nederlandse stem de opdrachten, complimenten en hulp voor. Op de iPad gebruikt hij de Nederlandse stem van het apparaat. Tijdens het voorlezen luistert de microfoon even niet.</p>
       <h3>Speler</h3>
       <p class="row"><label for="nm">Naam van deze speler:</label> <input type="text" id="nm" maxlength="20" autocomplete="off"></p>
       <h3>Notennamen</h3>
@@ -271,8 +277,8 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
 </section>
 
 <section id="v-play" hidden>
-  <div class="top"><span class="muted" id="prog"></span><span class="hear" id="hear"><i></i><span id="hearTxt">...</span></span><button class="ghost" id="stop">Stoppen</button></div>
-  <div class="stage3d" id="roadHost"><div class="road-ui"><div class="ladder" id="ladder"></div><span class="timer" id="timer" hidden></span></div></div>
+  <div class="top"><span class="muted" id="prog"></span><span class="hear" id="hear"><i></i><span id="hearTxt">...</span></span><span class="coins"><span class="coin"></span><span class="cn">0</span></span><button class="ghost" id="stop">⬅ Stoppen</button></div>
+  <div class="stage3d" id="roadHost"><div class="road-ui"><div class="ladder" id="ladder"></div><span class="goal" id="goal"></span><span class="timer" id="timer" hidden></span></div></div>
   <div class="card">
     <div class="playgrid">
       <div class="staff" id="staff"></div>
@@ -342,8 +348,8 @@ const stageOf=st=>{let s=0;for(let i=1;i<NEED.length;i++)if(st>=NEED[i])s=i;retu
 
 /* winkel: wat je met munten kiest. Per categorie het eerste item gratis. */
 const STAGEN_T={tractor:['Roestig wrak','Nieuwe banden','Roest weggeschuurd','Nieuwe ramen en lampen','Gespoten in je eigen kleur','Glimmende velgen','Chromen uitlaatpijp','Lichtbalk op het dak','Strepen en startnummer','Turbo-blower op de motorkap','Neon onderverlichting','Raketmotoren','Fantasievelgen'],
- truck:['Roestig wrak','Nieuwe banden','Roest weggeschuurd','Nieuwe ramen en lampen','Gespoten in je eigen kleur','Glimmende velgen','Chromen schoorstenen','Lichtbalk en luchthoorns','Strepen en startnummer','Turbo-blower op de motorkap','Neon onderverlichting','Raketmotoren','Fantasievelgen']};
-const VTYPE={race:'raceauto',tractor:'tractor',truck:'vrachtwagen'};
+ jeep:['Roestig wrak','Nieuwe banden','Roest weggeschuurd','Nieuwe ramen en lampen','Gespoten in je eigen kleur','Glimmende velgen','Snorkel en chroom','Lichtbalk op de rolbeugel','Strepen en startnummer','Turbo-blower op de motorkap','Neon onderverlichting','Raketmotoren','Fantasievelgen']};
+const VTYPE={race:'raceauto',tractor:'tractor',jeep:'jeep'};
 function stn(p){p=p||P();return STAGEN_T[(p.car||{}).type]||STAGEN_RACE}
 /* spullen voor de werkplaats */
 const DECO=[['poster','Raceposters aan de muur',30],['vlag','Vlaggetjes',40],['lampjes','Lichtjesslinger',60],['bank','Oude bank om op te chillen',90],['neon','Neonbord met je naam',120],['beker','Kast met bekers',150],['disco','Discobal',160],['arcade','Arcadekast',200],['vloer','Geblokte racevloer',250]];
@@ -441,7 +447,7 @@ function init3d(){if(G3||!window.__car3d)return;
   }catch(e){$('loading3d').textContent='3D lukt niet op dit apparaat. Het spel werkt gewoon.';G3=null}}
 window.addEventListener('car3d',init3d);
 function place3d(host,mode,st){if(!G3)return;const h=$(host);if(cv3.parentNode!==h)h.prepend(cv3);
-  G3.setMode(mode);G3.setCar(st!=null?st:stage(),carOpts());if(G3.setDecor)G3.setDecor(P().deco||[],P().name);if(host==='garageHost'&&needPick())G3.setCar(12,Object.assign(carOpts(),{type:pickT,int:'sport',gad:[]}));if(mode==='garage'&&ins&&(host==='garageHost'||host==='shopHost'))G3.inside(true);else if(ins){ins=false;setInside(false)}}
+  G3.setMode(mode);G3.setCar(st!=null?st:stage(),carOpts());if(G3.setDecor)G3.setDecor(P().deco||[],P().name);if(host==='garageHost'&&needPick())G3.setCar(0,Object.assign(carOpts(),{type:pickT,int:'wrak',gad:[]}));if(mode==='garage'&&ins&&(host==='garageHost'||host==='shopHost'))G3.inside(true);else if(ins){ins=false;setInside(false)}}
 document.addEventListener('visibilitychange',()=>{if(G3)G3.paused=document.hidden});
 
 let ins=false;
@@ -456,8 +462,8 @@ function renderHome(){
   coinsUI();const p=P(),st=stars(),sg=stage();
   {const np=needPick();$('pickVeh').hidden=!np;$('goNext').hidden=np;$('toShop').hidden=np;document.querySelector('#v-home .build').parentNode.hidden=np;
     document.querySelectorAll('#vpick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vt===pickT));
-    if(np){$('heroWho').textContent='Zo kan hij worden';$('heroName').textContent={race:'Superraceauto',tractor:'Supertractor',truck:'Supervrachtwagen'}[pickT]}
-    if(np&&!pickSaid[S.cur]&&view==='home'){pickSaid[S.cur]=1;say('Kies je voertuig. Een raceauto, een tractor of een vrachtwagen. Tik erop om te kijken.')}}
+    if(np){$('heroWho').textContent='Kies je voertuig';$('heroName').textContent={race:'Raceauto',tractor:'Tractor',jeep:'Jeep'}[pickT]}
+    if(np&&!pickSaid[S.cur]&&view==='home'){pickSaid[S.cur]=1;say('Kies je voertuig. Een raceauto, een tractor of een jeep.')}}
   $('who').innerHTML=S.players.map((q,i)=>'<button aria-pressed="'+(i===S.cur)+'" data-p="'+i+'">'+esc(q.name)+'</button>').join('');
   if(!needPick()){$('heroWho').textContent='De '+VTYPE[(p.car||{}).type||'race']+' van '+p.name;$('heroName').textContent=stn()[sg]}
   $('build').innerHTML=stn().map((n,i)=>'<i class="'+(i<=sg?'on':i===sg+1?'nx':'')+'"></i>').join('');
@@ -480,7 +486,7 @@ $('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if
 $('goNext').addEventListener('click',()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else{const s=stg(nx);startRound({lv:nx,step:Math.min(s,NSTEP-1)})}});
 $('mixGo').addEventListener('click',()=>{if(LV.some((l,i)=>stg(i)>=1))startRound({mix:true});else openLevel(0)});
 $('toShop').addEventListener('click',openShop);
-$('voiceBtn').addEventListener('click',()=>{const p=P();p.voice=!p.voice;save();renderHome();if(p.voice)say('Hoi '+p.name+'! Ik lees alles voor.')});
+$('voiceBtn').addEventListener('click',()=>{const p=P();p.voice=!p.voice;save();renderHome();if(p.voice)say('Hoi! Ik lees alles voor.')});
 $('sayAgain').addEventListener('click',()=>{if(!R)return;const was=P().voice;P().voice=true;say(R.st.name?'Speel de '+spk(cur().ms[R.sub])+'.':'Welke noot is dit? Lukt het niet? Druk op hulp.');P().voice=was});
 function goHome(){stopRound();engineOff();if(BZ){clearInterval(BZ.timer);clearInterval(BZ.cd);BZ=null;if(G3)G3.stopBonus()}show('home');renderHome()}
 
@@ -619,13 +625,25 @@ let nlVoice=null,speaking=false;
 function pickVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const nl=vs.filter(v=>/^nl/i.test(v.lang));
   nlVoice=nl.find(v=>/premium|enhanced|verbeterd/i.test(v.name))||nl.find(v=>/Xander|Ellen|Claire|Fleur|Google/i.test(v.name))||nl[0]||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text,done){const p=P();if(!text||!p.voice||!window.speechSynthesis){done&&done();return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='nl-NL';if(nlVoice)u.voice=nlVoice;u.rate=0.82;u.pitch=1.0;
-    speaking=true;quietUntil=Infinity;
-    const end=()=>{speaking=false;quietUntil=performance.now()+450;done&&done();done=null};u.onend=end;u.onerror=end;
-    setTimeout(()=>{if(speaking&&quietUntil===Infinity){}},0);speechSynthesis.speak(u);
-    setTimeout(()=>{if(speaking){speaking=false;quietUntil=performance.now()+300}},8000);
-  }catch(e){done&&done()}}
+function ttsSay(text,done){if(!window.speechSynthesis){done();return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='nl-NL';if(nlVoice)u.voice=nlVoice;u.rate=0.85;u.pitch=1.1;
+    let fin=false;const end=()=>{if(fin)return;fin=true;done()};u.onend=end;u.onerror=end;speechSynthesis.speak(u);setTimeout(end,7000)}catch(e){done()}}
+/* opgenomen stem: zinnen staan als mp3 in voice/, de rest gaat via de stem van het apparaat */
+let VO=null;const vbuf={};let vsrc=null,vtok=0;
+fetch('voice/manifest.json').then(r=>r.ok?r.json():null).then(j=>{VO=j}).catch(()=>{});
+const vkey=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+async function vclip(i){if(vbuf[i])return vbuf[i];const c=sfxReady();const ab=await (await fetch('voice/'+i+'.mp3')).arrayBuffer();return vbuf[i]=await new Promise((ok,no)=>c.decodeAudioData(ab,ok,no))}
+function say(text,done){const p=P();if(!text||!p.voice){done&&done();return}
+  const parts=(String(text).match(/[^.!?]+[.!?]*/g)||[]).map(s=>s.trim()).filter(Boolean);
+  const tok=++vtok;try{if(vsrc)vsrc.stop()}catch(e){}vsrc=null;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  speaking=true;quietUntil=Infinity;
+  const finish=()=>{if(tok!==vtok)return;speaking=false;quietUntil=performance.now()+450;const d=done;done=null;d&&d()};
+  const next=async k=>{if(tok!==vtok)return;if(k>=parts.length){finish();return}
+    const id=VO?VO[vkey(parts[k])]:undefined;const c=sfxReady();
+    if(id!=null&&c){try{const b=await vclip(id);if(tok!==vtok)return;const s=c.createBufferSource();s.buffer=b;const g=c.createGain();g.gain.value=1.25;s.connect(g);g.connect(c.destination);vsrc=s;
+        let ended=false;const go=()=>{if(ended)return;ended=true;setTimeout(()=>next(k+1),120)};s.onended=go;setTimeout(go,b.duration*1000+800);s.start();return}catch(e){}}
+    ttsSay(parts[k],()=>next(k+1))};
+  next(0)}
 
 /* ---------- invoer: microfoon en MIDI ---------- */
 let midiOk=false,micOk=false,inMsg='';
@@ -712,7 +730,15 @@ function startRound(o){stopRound();const lv=o.mix?null:LV[o.lv];const notes=o.mi
 function stopRound(){clearInterval(tick);clearTimeout(nextT)}
 const cur=()=>R.seq[R.i];
 function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub},o||{}))}
-function ladder(){$('ladder').innerHTML=R.seq.map((n,i)=>'<span class="'+(i<R.i?(R.res[i]?'ok':'x'):i===R.i?'now':'')+'"></span>').join('')}
+function ladder(){$('ladder').innerHTML=R.seq.map((n,i)=>'<span class="'+(i<R.i?(R.res[i]?'ok':'x'):i===R.i?'now':'')+'"></span>').join('');
+  const g=$('goal');if(R.o.mix){g.textContent='🪙 +'+R.coins;return}
+  const need=R.st.need,have=need?R.first:R.i,goal=need||R.seq.length;const got=have>=goal;
+  g.innerHTML=(got?'⭐ ✔':'⭐ '+Math.min(have,goal)+' / '+goal);g.classList.toggle('got',got);
+  if(got&&!R.goalShown&&have>0){R.goalShown=true;if(need){streakPop('⭐ Ster binnen!');sfx('tada',{gain:0.6,dur:1.2});confetti(25)}}}
+function flyCoin(n){const t=document.querySelector('#v-play .cn');const s=$('staff').getBoundingClientRect();if(!t)return;const e=t.getBoundingClientRect();
+  const d=document.createElement('div');d.className='fly';d.textContent='+'+n+' 🪙';d.style.left=(s.left+s.width/2)+'px';d.style.top=(s.top+s.height/3)+'px';
+  d.style.setProperty('--dx',(e.left-(s.left+s.width/2))+'px');d.style.setProperty('--dy',(e.top-(s.top+s.height/3))+'px');document.body.appendChild(d);
+  setTimeout(()=>{d.remove();t.parentNode.classList.remove('bump');void t.parentNode.offsetWidth;t.parentNode.classList.add('bump')},950)}
 function showQ(quiet){R.tries=0;R.hinted=false;R.wait=true;R.sub=0;$('fb').textContent=cur().ms.length>1?'2 noten ➡':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
   drawQ();ladder();$('prog').textContent=(R.o.mix?'Vrij rijden':(R.o.lv+1)+'. '+LV[R.o.lv].t+' · '+R.st.n)+' · '+(R.i+1)+' van '+R.seq.length;
   if(R.st.kb==='hl')kbMark(cur().ms[0],'hl')}
@@ -724,7 +750,7 @@ function judge(m,src){if(!R||!R.wait)return;const q=cur(),want=q.ms[R.sub],p=P()
     if(R.sub<q.ms.length-1){R.sub++;kbClear();kbMark(m,'ok');drawQ();if(R.st.kb==='hl'||R.hinted)kbMark(q.ms[R.sub],'hl');$('fb').textContent='Ja! En nu de tweede...';chime(0);if(G3)G3.go(0.4);return}
     R.wait=false;const first=R.tries===0&&!R.hinted;R.res[R.i]=first;p.notes++;
     q.ms.forEach(mm=>{if(first){p.hit[mm]=(p.hit[mm]||0)+1}});if(first){R.first++;p.first++}
-    const c=first&&R.st.kb!=='hl'?1:0;p.coins+=c;R.coins+=c;coinsUI();R.streak=first?R.streak+1:0;
+    const c=first&&R.st.kb!=='hl'?1:0;p.coins+=c;R.coins+=c;if(c)flyCoin(c);setTimeout(coinsUI,900);R.streak=first?R.streak+1:0;
     kbClear();kbMark(m,'ok');R.sub=q.ms.length;drawQ({name:true});
     const pr=rnd(first?PRAISE.first:R.hinted?PRAISE.hint:PRAISE.retry);
     $('fb').textContent=(q.ms.length>1?stepWord(q.ms[0],q.ms[1])+'! ':'')+pr;
@@ -800,7 +826,7 @@ function endBonus(){if(!BZ)return;clearInterval(BZ.timer);clearInterval(BZ.cd);e
   if(G3)G3.stopBonus();$('bMsg').textContent='';$('bJump').hidden=true;$('bEnd').hidden=false;
   $('bEndT').textContent=BZ.coins?'+'+BZ.coins+' munten!':'Lekker gereden!';
   $('bEndM').textContent=BZ.coins?'Die mag je uitgeven in de werkplaats.'+(BZ.hits?'':' En geen enkele pion geraakt!'):'Probeer de volgende keer de munten in de lucht te pakken.';
-  say(BZ.coins?'Je pakte '+BZ.coins+' munten!':'Lekker gereden!');confetti(30);$('endBonus').hidden=true;BZ=null}
+  say(BZ.coins?'Je pakte '+BZ.coins+(BZ.coins===1?' munt!':' munten!'):'Lekker gereden!');confetti(30);$('endBonus').hidden=true;BZ=null}
 function doJump(e){if(view!=='bonus'||!BZ||!BZ.t0)return;if(e)e.preventDefault();const was=G3&&G3.bonus&&G3.bonus.jumps;if(G3&&G3.jump()){if(was)sfx('nitro',{gain:0.8,dur:1.2});else sfx('jump')}}
 $('bJump').addEventListener('pointerdown',doJump);
 $('bonusHost').addEventListener('pointerdown',doJump);
@@ -838,9 +864,9 @@ if(S.input==='midi')startMidi();
 
 $('vpick').addEventListener('click',e=>{const b=e.target.closest('[data-vt]');if(!b)return;pickT=b.dataset.vt;
   document.querySelectorAll('#vpick button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(ins)setInside(false);
-  if(G3)G3.setCar(12,Object.assign(carOpts(),{type:pickT,int:'sport',gad:[]}),{reveal:true});$('heroName').textContent={race:'Superraceauto',tractor:'Supertractor',truck:'Supervrachtwagen'}[pickT];sfx('coin');say({race:'De raceauto.',tractor:'De tractor.',truck:'De vrachtwagen.'}[pickT])});
+  if(G3)G3.setCar(0,Object.assign(carOpts(),{type:pickT,int:'wrak',gad:[]}),{reveal:true});$('heroName').textContent={race:'Raceauto',tractor:'Tractor',jeep:'Jeep'}[pickT];sfx('coin');say({race:'De raceauto.',tractor:'De tractor.',jeep:'De jeep.'}[pickT])});
 $('vOk').addEventListener('click',()=>{const p=P();p.car=Object.assign(p.car||{},{type:pickT});save();if(G3)G3.setCar(stage(),carOpts(),{reveal:true});
-  confetti(40);sfx('tada');renderHome();say('Goed gekozen! Je '+VTYPE[pickT]+' is nog een roestig wrak. Haal sterren, dan wordt hij steeds mooier.')});
+  confetti(40);sfx('tada');renderHome();say('Goed gekozen! Haal sterren, dan wordt hij steeds mooier.')});
 
 
 }
@@ -1268,7 +1294,7 @@ function buildRacer(stage,o={}){
 const STAGESET={
  race:STAGES.map(s=>s.n),
  tractor:['Roestig wrak','Nieuwe banden','Roest weggeschuurd','Nieuwe ramen en lampen','Gespoten in je eigen kleur','Glimmende velgen','Chromen uitlaatpijp','Lichtbalk op het dak','Strepen en startnummer','Turbo-blower op de motorkap','Neon onderverlichting','Raketmotoren','Fantasievelgen'],
- truck:['Roestig wrak','Nieuwe banden','Roest weggeschuurd','Nieuwe ramen en lampen','Gespoten in je eigen kleur','Glimmende velgen','Chromen schoorstenen','Lichtbalk en luchthoorns','Strepen en startnummer','Turbo-blower op de motorkap','Neon onderverlichting','Raketmotoren','Fantasievelgen']};
+ jeep:['Roestig wrak','Nieuwe banden','Roest weggeschuurd','Nieuwe ramen en lampen','Gespoten in je eigen kleur','Glimmende velgen','Snorkel en chroom','Lichtbalk op de rolbeugel','Strepen en startnummer','Turbo-blower op de motorkap','Neon onderverlichting','Raketmotoren','Fantasievelgen']};
 function paintMat(stage,o){let m;
   if(stage<2){m=M.rustMetal.clone()}
   else if(stage<4)m=new THREE.MeshPhysicalMaterial({color:0x8a8e94,roughness:0.8,metalness:0.05});
@@ -1292,7 +1318,7 @@ function buildRig(type,stage,o={}){
   const glassM=(stage<3?M.glassOld:M.glass).clone();glassM.side=THREE.DoubleSide;glassM.transparent=true;glassM.opacity=stage<3?0.55:0.22;glassM.depthWrite=false;
   // maten
   const C=T?{cx0:-1.55,cx1:0.0,cw:0.85,floor:0.95,sill:1.45,roof:2.5,wheels:[[-0.85,2.2,0.98],[1.4,1.25,0.74]],len:3.6,dx:-0.75}
-           :{cx0:-0.8,cx1:0.75,cw:1.0,floor:0.95,sill:1.5,roof:2.62,wheels:[[1.65,1.55,0.95],[-1.05,1.55,0.95],[-1.85,1.55,0.95]],len:4.8,dx:-0.08};
+           :{cx0:-1.7,cx1:0.55,cw:0.85,floor:0.85,sill:1.38,roof:2.05,wheels:[[1.3,1.4,0.86],[-1.25,1.4,0.86]],len:4.0,dx:-0.3};
   const lift=stage<1?-0.06:0;body.position.y=lift;
   // wielen
   for(const [x,sc,tz] of C.wheels)for(const s of[-1,1]){const w=wheel(stage,o);w.scale.setScalar(sc);w.position.set(x,WR*sc-(stage<1?0.05*sc:0),s*tz);if(s<0)w.rotation.y=Math.PI;
@@ -1304,14 +1330,28 @@ function buildRig(type,stage,o={}){
   for(const s of[-1,1])add(RB(cl,lowH,0.05,0.02),paint,cm,C.floor+lowH/2,s*C.cw);
   add(RB(0.05,lowH,C.cw*2,0.02),paint,C.cx1,C.floor+lowH/2,0);add(RB(0.05,lowH,C.cw*2,0.02),paint,C.cx0,C.floor+lowH/2,0);
   const postM=rust?M.rustMetal:trim;
-  for(const x of[C.cx0,C.cx1])for(const s of[-1,1])add(RB(0.07,ch,0.07,0.02),postM,x,C.floor+ch/2,s*(C.cw-0.01));
-  if(!T)for(const s of[-1,1])add(RB(0.06,ch-lowH,0.06,0.02),postM,cm-0.1,C.sill+(ch-lowH)/2,s*(C.cw-0.01));
-  const roof=add(RB(cl+0.16,0.1,C.cw*2+0.14,0.04),paint,cm,C.roof,0);
   const gH=C.roof-C.sill;
   const pane=(w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),glassM);m.position.set(x,y,z);m.rotation.y=ry;body.add(m);return m};
-  pane(C.cw*2,gH,C.cx1+0.01,C.sill+gH/2,0,Math.PI/2);pane(C.cw*2,gH,C.cx0-0.01,C.sill+gH/2,0,Math.PI/2);
-  for(const s of[-1,1])pane(cl,gH,cm,C.sill+gH/2,s*(C.cw+0.01),0);
-  if(stage<3){const crack=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.4),new THREE.MeshBasicMaterial({color:0x3a3426,transparent:true,opacity:0.6,side:THREE.DoubleSide}));crack.position.set(C.cx1+0.02,C.sill+0.4,0.3);crack.rotation.y=Math.PI/2;body.add(crack)}
+  if(T){for(const x of[C.cx0,C.cx1])for(const s of[-1,1])add(RB(0.07,ch,0.07,0.02),postM,x,C.floor+ch/2,s*(C.cw-0.01));
+    add(RB(cl+0.16,0.1,C.cw*2+0.14,0.04),paint,cm,C.roof,0);
+    pane(C.cw*2,gH,C.cx1+0.01,C.sill+gH/2,0,Math.PI/2);pane(C.cw*2,gH,C.cx0-0.01,C.sill+gH/2,0,Math.PI/2);
+    for(const s of[-1,1])pane(cl,gH,cm,C.sill+gH/2,s*(C.cw+0.01),0)}
+  else{ // jeep: open bak, voorruit in een frame en een rolbeugel
+    const fr=new THREE.Group();fr.position.set(C.cx1,C.sill,0);body.add(fr);fr.rotation.z=0.18;
+    const fm=stage>=4?paint:postM;
+    for(const s of[-1,1])add(RB(0.06,gH,0.06,0.02),fm,0,gH/2,s*(C.cw-0.03),fr);
+    add(RB(0.07,0.07,C.cw*2,0.02),fm,0,gH,0,fr);add(RB(0.07,0.06,C.cw*2,0.02),fm,0,0.02,0,fr);
+    const ws=new THREE.Mesh(new THREE.PlaneGeometry(C.cw*2-0.1,gH-0.08),glassM);ws.rotation.y=Math.PI/2;ws.position.set(0,gH/2,0);fr.add(ws);
+    const barM=stage>=6?M.chrome:(stage>=2?M.blackChrome:M.rustMetal);const rb=0.045;
+    const tube=(a,b)=>{const d=b.clone().sub(a);const m=new THREE.Mesh(new THREE.CylinderGeometry(rb,rb,d.length(),12),barM);m.position.copy(a).add(b).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;body.add(m)};
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z),hx=-1.0,top=C.roof;
+    for(const s of[-1,1]){tube(V(hx,C.sill,s*(C.cw-0.08)),V(hx,top,s*(C.cw-0.08)));tube(V(hx,top,s*(C.cw-0.08)),V(C.cx1-0.25,top-0.05,s*(C.cw-0.08)));tube(V(hx,top-0.05,s*(C.cw-0.08)),V(C.cx0+0.15,C.sill,s*(C.cw-0.08)))}
+    tube(V(hx,top,-(C.cw-0.08)),V(hx,top,C.cw-0.08));
+    // reservewiel achterop
+    const sp=wheel(Math.min(stage,4),o);sp.scale.setScalar(1.1);sp.rotation.y=-Math.PI/2;sp.position.set(C.cx0-0.2,1.15,0);body.add(sp);
+    if(stage>=6){const sn=add(cyl(0.05,0.05,0.9,14),M.blackChrome,C.cx1+0.1,C.sill+0.25,0.82);const sc=add(RB(0.16,0.12,0.12,0.02),M.blackChrome,C.cx1+0.12,C.sill+0.72,0.82)}
+  }
+  if(stage<3){const crack=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.4),new THREE.MeshBasicMaterial({color:0x3a3426,transparent:true,opacity:0.6,side:THREE.DoubleSide}));crack.position.set(C.cx1+(T?0.02:0.12),C.sill+0.4,0.3);crack.rotation.y=Math.PI/2;if(!T)crack.rotation.z=0;body.add(crack)}
   // motorkap en neus
   let hoodTop,hx0,hx1,hw;
   if(T){hx0=0;hx1=2.0;hw=0.42;hoodTop=1.5;
@@ -1328,40 +1368,36 @@ function buildRig(type,stage,o={}){
     for(const s of[-1,1]){const f=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,0.3,24,1,true,Math.PI-Math.PI*0.35,Math.PI*0.7),paint);f.rotation.x=Math.PI/2;f.position.set(1.4,WR*1.25,s*0.74);body.add(f)}
     // trekhaak achter
     add(RB(0.35,0.12,0.5,0.03),trim,-1.75,0.7,0);
-  }else{hx0=C.cx1;hx1=2.45;hw=0.62;hoodTop=1.72;
-    add(RB(hx1-hx0,0.82,hw*2,0.16),paint,(hx0+hx1)/2,hoodTop-0.41,0);
-    const gr=add(RB(0.08,0.75,hw*2-0.08,0.03),stage>=3?(stage>=6?M.chrome:M.steel):M.rustMetal,hx1+0.03,hoodTop-0.44,0);
-    for(let i=0;i<9;i++)add(new THREE.BoxGeometry(0.02,0.035,hw*2-0.2),dark,hx1+0.075,hoodTop-0.78+i*0.075,0);
-    add(RB(0.25,0.25,2.05,0.05),stage>=6?M.chrome:trim,hx1+0.08,0.68,0);  // bumper
-    add(RB(4.7,0.22,0.9,0.03),trim,-0.05,0.7,0);                         // chassisbalken
-    for(const s of[-1,1]){const f=new THREE.Mesh(new THREE.CylinderGeometry(0.66,0.66,0.42,28,1,true,Math.PI-Math.PI*0.45,Math.PI*0.9),paint);f.rotation.x=Math.PI/2;f.position.set(1.65,WR*1.55,s*0.93);body.add(f)}
-    for(const s of[-1,1]){add(new THREE.BoxGeometry(1.55,0.04,0.5),trim,-1.45,1.17,s*0.92)}   // spatborden achter (plat)
-    add(RB(1.6,0.9,2.0,0.08),paint,-1.15,1.55,0).scale.set(0.35,1,1);     // slaapcabine-achterwand
-    add(RB(0.55,1.75,2.0,0.08),paint,-1.08,C.floor+0.87,0);                // slaapcabine
-    add(cyl(0.45,0.45,0.08,32),trim,-1.7,0.86,0);                          // koppelschotel
-    for(const s of[-1,1]){const t=add(cyl(0.24,0.24,0.75,28),stage>=6?M.chrome:shiny,0.15,0.68,s*0.88);t.rotation.z=Math.PI/2}  // tanks
-    for(const s of[-1,1])add(RB(0.4,0.1,0.35,0.02),trim,0.2,0.98,s*1.02); // opstapje
-    for(const s of[-1,1]){if(stage>=2){const flap=add(new THREE.BoxGeometry(0.02,0.45,0.42),dark,-2.38,0.55,s*0.92)}}
+  }else{hx0=C.cx1;hx1=1.95;hw=0.74;hoodTop=1.3;
+    add(RB(hx1-hx0,0.5,hw*2,0.08),paint,(hx0+hx1)/2,hoodTop-0.25,0);
+    add(RB(0.06,0.42,hw*2-0.2,0.03),stage>=3?(stage>=6?M.chrome:dark):M.rustMetal,hx1+0.02,hoodTop-0.27,0);
+    for(let i=0;i<5;i++)add(new THREE.BoxGeometry(0.02,0.3,0.06),dark,hx1+0.06,hoodTop-0.27,(i-2)*0.16);
+    add(RB(0.18,0.18,1.9,0.04),stage>=6?M.chrome:trim,hx1+0.1,0.68,0);          // bumper
+    if(stage>=5)for(const s of[-1,1])add(RB(0.08,0.08,0.12,0.02),M.caliper,hx1+0.18,0.68,s*0.6); // trekogen
+    add(RB(3.7,0.16,1.1,0.03),trim,0,0.62,0);                                   // chassis
+    for(const s of[-1,1]){add(RB(0.95,0.06,0.36,0.02),stage>=2?trim:M.rustMetal,1.3,WR*1.4+0.5,s*0.9);add(RB(0.95,0.06,0.36,0.02),stage>=2?trim:M.rustMetal,-1.25,WR*1.4+0.5,s*0.9)} // spatborden
+    for(const s of[-1,1])add(RB(1.4,0.08,0.18,0.02),trim,0.05,0.72,s*0.92);      // opstap
+    add(RB(0.14,0.16,1.9,0.04),trim,C.cx0-0.06,0.72,0);                          // achterbumper
   }
   // koplampen en achterlichten
-  for(const s of[-1,1]){const hx=T?hx1-0.05:hx1-0.02,hy=T?hoodTop-0.2:hoodTop-0.55,hz=s*(T?hw-0.05:hw+0.02);
+  for(const s of[-1,1]){const hx=T?hx1-0.05:hx1-0.02,hy=T?hoodTop-0.2:hoodTop-0.25,hz=s*(T?hw-0.05:hw-0.17);
     if(!(stage<3&&s<0)){const hl=add(new THREE.CylinderGeometry(0.1,0.1,0.06,24),stage>=3?M.head:M.headOff,hx+0.07,hy,hz);hl.rotation.z=Math.PI/2;
       if(stage>=3){const gl=glow(0xfff4e0,0.65,0.9);gl.position.set(hx+0.2,hy,hz);body.add(gl)}}
-    const tx=T?-1.9:-2.4,ty=T?1.0:0.8;const tl=add(RB(0.04,0.12,0.18,0.02),stage>=3?M.tail:M.tailOff,tx,ty,s*(T?0.55:0.8));
-    if(stage>=3){const gl=glow(0xff2a1a,0.35,0.8);gl.position.set(tx-0.08,ty,s*(T?0.55:0.8));body.add(gl)}}
+    const tx=T?-1.9:C.cx0-0.04,ty=T?1.0:1.0;const tl=add(RB(0.04,0.12,0.18,0.02),stage>=3?M.tail:M.tailOff,tx,ty,s*(T?0.55:0.72));
+    if(stage>=3){const gl=glow(0xff2a1a,0.35,0.8);gl.position.set(tx-0.08,ty,s*(T?0.55:0.72));body.add(gl)}}
   // spiegels
-  if(stage>=1)for(const s of[-1,1]){const arm=add(new THREE.BoxGeometry(0.04,0.04,0.3),M.dark,C.cx1-0.05,C.sill+0.15,s*(C.cw+0.15));
-    add(RB(0.06,T?0.22:0.38,0.16,0.02),stage>=6?M.chrome:trim,C.cx1-0.05,C.sill+0.15,s*(C.cw+0.32))}
+  if(stage>=1)for(const s of[-1,1]){const arm=add(new THREE.BoxGeometry(0.04,0.04,T?0.3:0.2),M.dark,C.cx1-0.05,C.sill+0.15,s*(C.cw+(T?0.15:0.1)));
+    add(RB(0.06,T?0.22:0.16,0.16,0.02),stage>=6?M.chrome:trim,C.cx1-0.05,C.sill+0.15,s*(C.cw+(T?0.32:0.25)))}
   // uitlaat
-  {const n=T?1:(stage>=6?2:1);for(let i=0;i<n;i++){const s=n===1?1:(i?1:-1);
-    const x=T?0.9:-0.9,z=T?0.22:s*1.02,y0=T?hoodTop:1.0,h=T?(stage>=6?1.15:0.6):(stage>=6?2.3:1.4);
+  if(!T){const ex=add(cyl(0.05,0.05,0.5,16),stage>=6?M.chrome:(rust?M.rustMetal:M.steel),C.cx0-0.1,0.5,-0.55);ex.rotation.z=Math.PI/2}
+  {const n=T?1:0;for(let i=0;i<n;i++){const s=1;
+    const x=0.9,z=0.22,y0=hoodTop,h=stage>=6?1.15:0.6;
     const p=add(cyl(T?0.06:0.09,T?0.06:0.09,h,20),stage>=6?M.chrome:(rust?M.rustMetal:M.steel),x,y0+h/2,z);
     if(stage>=6){const cap=add(cyl(T?0.075:0.11,T?0.06:0.09,0.14,20),M.chrome,x-0.02,y0+h+0.04,z);cap.rotation.z=0.5}
     else if(rust)p.rotation.z=0.08}}
   // fase 7: lichtbalk (en luchthoorns)
-  if(stage>=7){const y=C.roof+0.1;add(RB(0.16,0.12,C.cw*1.6,0.03),M.blackChrome,C.cx1-0.1,y,0);
-    for(let i=0;i<5;i++){const z=(i-2)*C.cw*0.3;const l=add(new THREE.CylinderGeometry(0.05,0.05,0.04,16),M.head,C.cx1-0.01,y,z);l.rotation.z=Math.PI/2;const gl=glow(0xfff1c8,0.45,0.75);gl.position.set(C.cx1+0.1,y,z);body.add(gl)}
-    if(!T)for(const s of[-1,1]){const h=add(cyl(0.04,0.09,0.5,20,true),M.chrome,cm,C.roof+0.12,s*0.45);h.rotation.z=Math.PI/2;h.material.side=THREE.DoubleSide}}
+  if(stage>=7){const y=C.roof+0.1,lx=T?C.cx1-0.1:-1.0;add(RB(0.16,0.12,C.cw*1.6,0.03),M.blackChrome,lx,y,0);
+    for(let i=0;i<5;i++){const z=(i-2)*C.cw*0.3;const l=add(new THREE.CylinderGeometry(0.05,0.05,0.04,16),M.head,lx+0.09,y,z);l.rotation.z=Math.PI/2;const gl=glow(0xfff1c8,0.45,0.75);gl.position.set(lx+0.2,y,z);body.add(gl)}}
   // fase 8: strepen en startnummer
   if(stage>=8){const sc=new THREE.MeshStandardMaterial({color:new THREE.Color(o.stripe||'#f5f5f5'),roughness:0.35});
     for(const s of[-1,1]){add(new THREE.BoxGeometry(hx1-hx0+(T?0:0),0.08,0.01),sc,(hx0+hx1)/2,hoodTop-(T?0.22:0.3),s*(hw+0.005));
@@ -1370,12 +1406,12 @@ function buildRig(type,stage,o={}){
       n.position.set(cm,C.floor+lowH*0.45,s*(C.cw+0.035));if(s<0)n.rotation.y=Math.PI;body.add(n)}
     add(new THREE.BoxGeometry(hx1-hx0-0.1,0.012,0.16),sc,(hx0+hx1)/2,hoodTop+0.004,0)}
   // fase 9: blower op de motorkap
-  if(stage>=9){const bx=T?1.15:1.75,by=hoodTop;
+  if(stage>=9){const bx=T?1.15:1.35,by=hoodTop;
     add(new THREE.BoxGeometry(0.5,0.12,0.36),M.chrome,bx,by+0.05,0);
     for(let i=0;i<7;i++)add(new THREE.BoxGeometry(0.5,0.015,0.38),M.chrome,bx,by+0.12+0.02*i,0);
     add(new THREE.BoxGeometry(0.32,0.14,0.32),M.blackChrome,bx-0.02,by+0.33,0);add(new THREE.BoxGeometry(0.02,0.1,0.26),M.dark,bx+0.15,by+0.34,0)}
   // fase 10: neon
-  if(stage>=10){const c=new THREE.Color(o.neon||'#2ad4ff');const nm=new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(3)});const zz=T?0.55:0.75,len=T?3.0:4.2;
+  if(stage>=10){const c=new THREE.Color(o.neon||'#2ad4ff');const nm=new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(3)});const zz=T?0.55:0.75,len=T?3.0:3.4;
     for(const z of[-zz,zz]){for(let i=-3;i<=3;i++){const gs=glow(c,0.7,0.35);gs.position.set(i*len/7,0.4,z);body.add(gs)}const tube=add(new THREE.CylinderGeometry(0.014,0.014,len,8),nm,0,0.42,z);tube.rotation.z=Math.PI/2}
     const pl=new THREE.PointLight(c,8,4,1.6);pl.position.set(0,0.3,0);car.add(pl);car.userData.lights.push(pl)}
   // fase 11: raketmotoren
@@ -1388,9 +1424,9 @@ function buildRig(type,stage,o={}){
       const inner=new THREE.Mesh(new THREE.CircleGeometry(0.12,24),new THREE.MeshBasicMaterial({color:new THREE.Color(fc[0]).multiplyScalar(4)}));inner.rotation.y=-Math.PI/2;inner.position.x=-0.47;r.add(inner);const ng=glow(fc[1],1,0.9);ng.position.x=-0.75;r.add(ng);
       const fm=flameMat(fc[0],fc[1]);if(o.flame==='regenboog')fm.uniforms.rb.value=1;
       const fl=new THREE.Mesh(new THREE.ConeGeometry(0.15,1.2,24,1,true),fm);fl.rotation.z=Math.PI/2;fl.position.x=-1.25;r.add(fl);car.userData.flames.push(fl);
-      if(T)r.position.set(-1.0,WR*2.2+0.95,z);else r.position.set(-1.3,C.roof+0.28,z);body.add(r);
+      if(T)r.position.set(-1.0,WR*2.2+0.95,z);else r.position.set(-1.35,C.roof+0.2,z);body.add(r);
       add(new THREE.BoxGeometry(0.3,0.2,0.06),M.carbon,r.position.x,r.position.y-0.15,z)}
-    const fl=new THREE.PointLight(fc[1],6,5,1.5);fl.position.set(T?-2.6:-3.2,T?1.9:2.8,0);car.add(fl);car.userData.lights.push(fl);car.userData.flameLight=fl}
+    const fl=new THREE.PointLight(fc[1],6,5,1.5);fl.position.set(T?-2.6:-3.0,T?1.9:2.3,0);car.add(fl);car.userData.lights.push(fl);car.userData.flameLight=fl}
   // interieur: dat van de raceauto, verplaatst naar deze cabine
   {const tmp=buildRacer(stage,o);const I=tmp.userData.interior;I.parent.remove(I);I.children[0].visible=false;I.position.set(C.dx,C.floor-0.24,0);body.add(I);
     car.userData.interior=I;car.userData.anim=tmp.userData.anim;tmp.traverse(m=>{if(m.geometry&&!I.getObjectById(m.id))m.geometry.dispose()})}
@@ -1403,9 +1439,9 @@ function buildRig(type,stage,o={}){
   ao.rotation.x=-Math.PI/2;ao.position.set(T?0.2:0,0.003,0);ao.material.opacity=0.85;car.add(ao);
   if(stage<1){body.rotation.z=-0.02;body.rotation.x=0.025}
   car.traverse(m=>{if(m.isMesh&&!m.material.transparent)m.castShadow=true});
-  car.userData.fit=T?{ty:1.0,d:1.12}:{ty:1.15,d:1.3};
+  car.userData.fit=T?{ty:1.0,d:1.12}:{ty:0.9,d:1.08};
   return car}
-function buildCar(stage,o={}){return o.type==='tractor'||o.type==='truck'?buildRig(o.type,stage,o):buildRacer(stage,o)}
+function buildCar(stage,o={}){return o.type==='tractor'||o.type==='jeep'?buildRig(o.type,stage,o):buildRacer(stage,o)}
 
 /* ---------- de scène ---------- */
 // werkplaats: muren met ingebakken licht (onverlicht materiaal, licht voor de iPad)
