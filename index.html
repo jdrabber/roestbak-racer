@@ -447,7 +447,7 @@ function init3d(){if(G3||!window.__car3d)return;
   }catch(e){$('loading3d').textContent='3D lukt niet op dit apparaat. Het spel werkt gewoon.';G3=null}}
 window.addEventListener('car3d',init3d);
 function place3d(host,mode,st){if(!G3)return;const h=$(host);if(cv3.parentNode!==h)h.prepend(cv3);
-  G3.setMode(mode);G3.setCar(st!=null?st:stage(),carOpts());if(G3.setDecor)G3.setDecor(P().deco||[],P().name);if(host==='garageHost'&&needPick())G3.setCar(0,Object.assign(carOpts(),{type:pickT,int:'wrak',gad:[]}));if(mode==='garage'&&ins&&(host==='garageHost'||host==='shopHost'))G3.inside(true);else if(ins){ins=false;setInside(false)}}
+  G3.setMode(mode);G3.setCar(st!=null?st:stage(),carOpts());if(G3.setDecor)G3.setDecor(P().deco||[],P().name);if(G3.setNeighbor){const q=S.players.find((x,i)=>i!==S.cur&&x.car&&x.car.type);G3.setNeighbor(q?stageOf(LV.reduce((a,l)=>a+((q.lv[l.id]||{}).st||0),0)):0,q?carOpts(q):null,q?q.name:'')}if(host==='garageHost'&&needPick())G3.setCar(0,Object.assign(carOpts(),{type:pickT,int:'wrak',gad:[]}));if(mode==='garage'&&ins&&(host==='garageHost'||host==='shopHost'))G3.inside(true);else if(ins){ins=false;setInside(false)}}
 document.addEventListener('visibilitychange',()=>{if(G3)G3.paused=document.hidden});
 
 let ins=false;
@@ -1583,6 +1583,13 @@ class Garage{
     // licht wordt mooier naarmate de auto beter wordt
     this.light()
     if(reveal)this.flash=1;}
+  setNeighbor(stage,o,name){const key=o?JSON.stringify([stage,o,name]):'';if(key===this.nbKey)return;this.nbKey=key;
+    if(this.nb){this.wall.remove(this.nb);this.nb.traverse(m=>{if(m.geometry)m.geometry.dispose()});this.nb=null}
+    if(!o)return;const g=new THREE.Group();const c=buildCar(stage,o);g.add(c);this.nbCar=c;
+    const tex=canvasTex(512,128,(x,w,h)=>{x.fillStyle='rgba(10,12,16,.78)';x.beginPath();x.roundRect(8,8,w-16,h-16,40);x.fill();x.strokeStyle='#ffd34d';x.lineWidth=6;x.stroke();
+      x.fillStyle='#fff';x.font='bold 64px "Russo One", Arial Black, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(name||'').slice(0,12),w/2,h/2+4)});
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false}));sp.scale.set(1.8,0.45,1);sp.position.set(0,(o.type==='tractor'?3.0:o.type==='jeep'?2.6:1.9),0);g.add(sp);
+    g.position.set(-5.9,0,-0.4);g.rotation.y=-0.5;g.scale.setScalar(0.92);this.nb=g;this.wall.add(g)}
   fit(){const f=(this.car&&this.car.userData.fit)||{ty:0.6,d:1};const c=this.ctl;c.target.set(0,f.ty,0);
     const dir=new THREE.Vector3(6.2,2.3-0.6,5.6).normalize();this.cam.position.copy(dir.multiplyScalar(8.55*f.d)).add(c.target);c.update()}
   /* binnenkant: eerste persoon, alsof je achter het stuur zit */
