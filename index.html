@@ -2,10 +2,15 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Roestbak Racer">
+<meta name="apple-mobile-web-app-title" content="Roestbak">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0c10">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Roestbak Racer</title>
 <meta name="claude:search" content="Een racegame om noten lezen op de piano te leren, in het Nederlands. Je ziet een noot op de notenbalk en speelt hem op je echte piano; de iPad of laptop luistert via de microfoon, of je gebruikt een MIDI-keyboard of schermtoetsen. Elke gehaalde stap knapt een 3D-auto verder op, van roestig wrak tot raceauto met raketmotoren en lichtgevende velgen. Lijkt op Note Rush en Flashnote Derby, gecombineerd met een garage-spel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +24,7 @@ html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
-main{max-width:1100px;margin:0 auto;padding:12px 16px 48px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+main{max-width:1100px;margin:0 auto;padding:12px 16px 48px;padding-top:max(12px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 h1,h2{font-family:"Russo One","Baloo 2",sans-serif;font-weight:400}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:4px 0}
 h2{font-size:22px;line-height:1.15;margin:0 0 10px}
