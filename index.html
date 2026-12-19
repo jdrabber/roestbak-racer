@@ -147,6 +147,12 @@ p{margin:0 0 10px}
 @keyframes fly{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-90%) scale(1.25)}100%{opacity:.9;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.6)}}
 .coins.bump{animation:bump .45s}
 @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.showoff{position:fixed!important;inset:0!important;height:auto!important;z-index:40;border-radius:0!important;margin:0!important}
+.showoff .over,.showoff .drag,.showoff .road-ui{display:none!important}
+.showx{position:fixed;top:14px;right:14px;z-index:45;width:56px;height:56px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:26px;cursor:pointer}
+.chest{font-size:44px;background:#ffd34d22;border:3px solid #ffd34d;border-radius:18px;padding:6px 18px;margin:6px;cursor:pointer;animation:wiggle 1.2s infinite}
+.chest.open{animation:bump .5s;font:800 26px 'Russo One',sans-serif;color:#ffd34d}
+@keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .confetti i{position:absolute;top:-20px;width:16px;height:9px;border-radius:2px;animation:fall 2.2s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
@@ -178,7 +184,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
     <span class="drag">sleep om rond te kijken</span>
     <div class="over">
       <div><span class="muted" id="heroWho">Jouw auto</span><b id="heroName">Roestig wrak</b></div>
-      <div class="row"><button class="ghost insbtn">👀 Binnen</button><button class="ghost" id="toShop">🔧 Werkplaats</button><button class="go" id="goNext">▶ Rijden!</button></div>
+      <div class="row"><button class="ghost insbtn">👀 Binnen</button><button class="ghost" id="showOffHome" aria-label="Laat je auto zien">📣</button><button class="ghost" id="toShop">🔧 Werkplaats</button><button class="go" id="goNext">▶ Rijden!</button></div>
     </div>
   </div>
 
@@ -234,8 +240,8 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
         <li>MIDI werkt niet in Safari op de iPad, wel in Chrome op een computer. Schermtoetsen werken overal.</li>
       </ul>
       <h3>Waarom het zo werkt</h3>
-      <p>De app volgt wat pianopedagogen aanraden: eerst een paar <b>ankernoten</b> (middelste C, de G van de vioolsleutel, de F van de bassleutel), daarna <b>stapjes en sprongetjes</b> vanaf die ankers lezen in plaats van ezelsbruggetjes. Elke set is klein en groeit langzaam. Elk level gaat in vier kleine stappen, zodat de hulp stukje bij beetje verdwijnt: <b>1. kijken en spelen</b> (naam erbij en de toets licht op in de schermpiano), <b>2. op je eigen piano</b> (naam erbij, schermpiano weg), <b>3. zelf lezen</b> (7 van de 10), <b>4. racerit</b> (8 van de 10, binnen een minuut). Stap 1 en 2 zijn altijd gehaald als je ze uitspeelt: eerst succes, dan uitdaging. Noten die vaak misgaan komen vaker langs. Bij twee keer mis komt de hulp vanzelf, met de dichtstbijzijnde ankernoot.</p>
-      <p>De auto groeit mee met elke ster (12 bouwstappen, van roestig wrak tot raketmotoren en fantasievelgen). Munten zijn bewust schaars: 1 munt per noot die hij zelf meteen goed leest (niet in de hulpstap), 5 bij een nieuwe ster, en munten pakken in de bonusrit, die alleen na een nieuwe ster komt (of bij vrij rijden met hoogstens 3 fouten). Daarmee kiest hij zelf lak, velgen, neon, vlammen, en binnenin: opknappen, racestoelen en gadgets. De complimenten gaan over aanpak: rustig kijken, doorzetten, hulp vragen.</p>
+      <p>De app volgt wat pianopedagogen aanraden: eerst een paar <b>ankernoten</b> (middelste C, de G van de vioolsleutel, de F van de bassleutel), daarna <b>stapjes en sprongetjes</b> vanaf die ankers lezen in plaats van ezelsbruggetjes. Elke set is klein en groeit langzaam. Elk level gaat in vier kleine stappen, zodat de hulp stukje bij beetje verdwijnt: <b>1. kijken en spelen</b> (naam erbij en de toets licht op in de schermpiano), <b>2. op je eigen piano</b> (naam erbij, schermpiano weg), <b>3. zelf lezen</b> (7 van de 10), <b>4. racerit</b> (8 van de 10, en probeer je eigen record te verbeteren). Stap 1 en 2 zijn altijd gehaald als je ze uitspeelt: eerst succes, dan uitdaging. Noten die vaak misgaan komen vaker langs. Bij twee keer mis komt de hulp vanzelf, met de dichtstbijzijnde ankernoot.</p>
+      <p>De auto groeit mee met elke ster (12 bouwstappen). Sterren staan voor echt kunnen, dus die zijn de vaste beloning. Munten zijn bewust een <b>verrassing</b> en geen betaling per noot (onderzoek binnen de zelfdeterminatietheorie laat zien dat vooraf beloofde beloningen per prestatie het plezier ondermijnen): af en toe vind je een munt, en na een rondje staat er soms een schatkist. Met munten kiezen ze zelf kleur, velgen, interieur en spullen voor de garage. De racerit gaat om je eigen record verbeteren, zonder tijdslimiet om te slagen. Alle levels en stappen zijn vrij te kiezen; de app wijst de volgende stap aan. Nieuwe noten die ze echt kennen worden gevierd, en met 📣 laten ze hun auto groot aan jullie zien. De auto van de broer staat in de garage, zonder ranglijst.</p>
       <h3>Voorlezen</h3><p>Met de luidspreker-knop bovenaan (per speler) leest een Nederlandse stem de opdrachten, complimenten en hulp voor. Op de iPad gebruikt hij de Nederlandse stem van het apparaat. Tijdens het voorlezen luistert de microfoon even niet.</p>
       <h3>Speler</h3>
       <p class="row"><label for="nm">Naam van deze speler:</label> <input type="text" id="nm" maxlength="20" autocomplete="off"></p>
@@ -317,7 +323,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
     <p id="endMsg"></p>
     <div id="endUp"></div>
     <div class="row" style="justify-content:center;margin-top:12px">
-      <button class="go" id="endBonus" hidden>🏁 Bonusrit!</button>
+      <button class="go" id="showOff" hidden>📣 Laat zien!</button><button class="go" id="endBonus" hidden>🏁 Bonusrit!</button>
       <button class="go" id="endNext"></button>
       <button class="ghost" id="endAgain">🔁 Nog een keer</button>
       <button class="ghost" data-home>Naar de garage</button>
@@ -367,6 +373,7 @@ const INT=[['wrak','Roestig (zoals hij was)',0],['nieuw','Opknappen: nieuwe bekl
 const SEAT=[['#b3121b','Rood',0],['#1b1b1e','Zwart',40],['#1f4fd1','Blauw',40],['#e8e2d4','Crème',60]];
 const GAD=[['dobbel','Dobbelstenen aan de spiegel',40],['hond','Wiebelhondje op het dashboard',60],['stuur','Racestuur en rode pookknop',70],['piano','Mini-piano op het dashboard',90],['scherm','Turbo-scherm met snelheidsmeter',120],['disco','Discoverlichting',150],['knop','Raketknop met klepje',180],['nitro','Nitroflessen achterin',220]];
 
+{const sc=a=>a.forEach(it=>{if(it[2])it[2]=Math.max(10,Math.round(it[2]*0.6/5)*5)});SHOP.forEach(c=>sc(c.items));sc(INT);sc(SEAT);sc(GAD);sc(DECO)}
 /* ---------- noten ---------- */
 const PC=[0,2,4,5,7,9,11],LET='CDEFGAB';
 const NM={B:['C','Cis','D','Es','E','F','Fis','G','Gis','A','Bes','B'],H:['C','Cis','D','Es','E','F','Fis','G','Gis','A','Bes','H'],do:['do','do#','re','mib','mi','fa','fa#','sol','sol#','la','sib','si']};
@@ -494,7 +501,7 @@ function goHome(){stopRound();engineOff();if(BZ){clearInterval(BZ.timer);clearIn
 let curLv=0;
 function openLevel(i){curLv=i;const s=stg(i),d=lvd(i);coinsUI();
   $('lTitle').textContent=(i+1)+'. '+LV[i].t;$('lSub').textContent=lvSub(i);
-  $('steps').innerHTML=STEPS.map((x,k)=>{const done=s>k,cur=s===k,lock=k>s;
+  $('steps').innerHTML=STEPS.map((x,k)=>{const done=s>k,cur=s===k,lock=false;
     return '<button class="step'+(done?' done':'')+(cur?' cur':'')+'" data-k="'+k+'"'+(lock?' disabled':'')+'><span class="n">'+(done?'★':k+1)+'</span><span><b>'+['👀 ','🎹 ','📖 ','🏁 '][k]+x.n+'</b></span><em>'+(lock?'🔒':x.race&&d.best?'⏱ '+d.best.toFixed(1)+'s':done?'🔁':'▶')+'</em></button>'}).join('');
   show('level')}
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)startRound({lv:curLv,step:+b.dataset.k})});
@@ -750,7 +757,8 @@ function judge(m,src){if(!R||!R.wait)return;const q=cur(),want=q.ms[R.sub],p=P()
     if(R.sub<q.ms.length-1){R.sub++;kbClear();kbMark(m,'ok');drawQ();if(R.st.kb==='hl'||R.hinted)kbMark(q.ms[R.sub],'hl');$('fb').textContent='Ja! En nu de tweede...';chime(0);if(G3)G3.go(0.4);return}
     R.wait=false;const first=R.tries===0&&!R.hinted;R.res[R.i]=first;p.notes++;
     q.ms.forEach(mm=>{if(first){p.hit[mm]=(p.hit[mm]||0)+1}});if(first){R.first++;p.first++}
-    const c=first&&R.st.kb!=='hl'?1:0;p.coins+=c;R.coins+=c;if(c)flyCoin(c);setTimeout(coinsUI,900);R.streak=first?R.streak+1:0;
+    const c=Math.random()<0.16?1:0;p.coins+=c;R.coins+=c;if(c){flyCoin(c);setTimeout(()=>sfx('coin',{rate:1.25}),850)}setTimeout(coinsUI,900);
+    if(first){const h=p.hit[want]||0,x=p.miss[want]||0;if(h>=5&&h>=3*x&&!(h-1>=5&&h-1>=3*x)){R.learned=(R.learned||[]).concat(nm(want))}}R.streak=first?R.streak+1:0;
     kbClear();kbMark(m,'ok');R.sub=q.ms.length;drawQ({name:true});
     const pr=rnd(first?PRAISE.first:R.hinted?PRAISE.hint:PRAISE.retry);
     $('fb').textContent=(q.ms.length>1?stepWord(q.ms[0],q.ms[1])+'! ':'')+pr;
@@ -784,11 +792,12 @@ $('stop').addEventListener('click',goHome);
 
 /* ---------- einde ---------- */
 let endAct=null;
+let chestN=0;
 function endRound(){stopRound();const p=P(),o=R.o;let title='Gefinisht!',msg='',up='',passed=false;
   const secs=R.t0?(performance.now()-R.t0)/1000:0;const sg0=stageOf(R.stars0);
-  let newStar=false;const lim=R.st.limit?(LV[o.lv].pair?R.st.limit*1.5:R.st.limit):0;
+  let newStar=false;const lim=0;
   if(!o.mix){const d=lvd(o.lv),s=d.st;passed=R.first>=R.st.need&&(!lim||secs<=lim);if(R.first>=R.seq.length)up+='<span class="tag y">Alles meteen goed!</span>';
-    if(passed&&s===o.step){d.st=s+1;p.coins+=5;R.coins+=5;newStar=true;up+='<span class="tag">+1 ster</span>'}
+    if(passed&&s===o.step){d.st=s+1;newStar=true;up+='<span class="tag">+1 ster</span>'}
     if(R.st.race&&passed){if(!d.best||secs<d.best){if(d.best)up+='<span class="tag y">Nieuw record!</span>';d.best=secs}}
     if(R.st.race)up+='<span class="tag y">Tijd: '+secs.toFixed(1)+'s</span>';
     title=passed?(o.step===NSTEP-1?'Level uitgereden!':'Stap gehaald!'):'Bijna!';
@@ -796,11 +805,15 @@ function endRound(){stopRound();const p=P(),o=R.o;let title='Gefinisht!',msg='',
     msg=R.first+' van de 10 goed!';if(0)msg+=(passed?(R.st.need?'Je las ze zelf, zonder naam erbij.':'Je hebt gezien waar elke noot op de piano woont.'):slow?'Allemaal goed gelezen, maar net te langzaam: binnen '+lim+' seconden is het doel. Je wordt elke keer sneller.':'Nodig: '+R.st.need+'. Elke poging maakt je ogen sneller. Gebruik gerust de hulp.');
     endAct=passed&&o.step<NSTEP-1?{t:'Volgende stap',f:()=>startRound({lv:o.lv,step:o.step+1})}:passed?{t:'Volgend level',f:()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else startRound({lv:nx,step:Math.min(stg(nx),NSTEP-1)})}}:{t:'Nog een poging',f:()=>startRound(o)};
   }else{msg=R.first+' van de '+R.seq.length+' goed!';endAct={t:'Nog een rondje',f:()=>startRound(o)}}
-  up+='<span class="tag y">+'+R.coins+' munten</span>';
+  if(R.coins)up+='<span class="tag y">🪙 +'+R.coins+' gevonden</span>';
+  if(R.learned&&R.learned.length)up+='<span class="tag">🎵 Nieuwe noot'+(R.learned.length>1?'en':'')+': '+R.learned.join(', ')+'!</span>';
+  {const known=Object.keys(p.hit).filter(m=>{const h=p.hit[m]||0,x=p.miss[m]||0;return h>=5&&h>=3*x}).length;if(known)up+='<span class="tag">Je kent '+known+' noten</span>'}
+  chestN=(Math.random()<0.6)?3+Math.floor(Math.random()*8):0;if(chestN){p.coins+=chestN;up+='<button class="chest" id="chest" aria-label="Schatkist openen">🎁</button>'}
   const bonus=o.mix?R.first>=R.seq.length-3:newStar;$('endBonus').hidden=!bonus;
   const sg1=stage();
   save();show('end');if(passed||o.mix)confetti(o.mix?20:40);
-  say(passed?(sg1>sg0?title+' En je auto wordt beter!':title+' '+(R.first>=8?'Wat goed gelezen!':'Goed gedaan!')):o.mix?'Gefinisht! Goed gedaan.':'Bijna! Probeer het nog een keer. Jij kan dit.');
+  say(passed?(sg1>sg0?title+' En je auto wordt beter!':title+' '+(R.learned&&R.learned.length?'Nieuwe noot geleerd!':R.first>=8?'Wat goed gelezen!':'Goed gedaan!')):o.mix?'Gefinisht! Goed gedaan.':'Bijna! Probeer het nog een keer. Jij kan dit.');
+  $('showOff').hidden=!(sg1>sg0);
   $('endTitle').textContent=title;$('endMsg').textContent=msg;$('endUp').innerHTML=up;$('endNext').textContent=endAct.t;coinsUI();
   if(sg1>sg0){ // nieuwe bouwstap: eerst de oude auto, dan de onthulling
     $('endBig').hidden=false;$('endBig').textContent='Bouwstap '+sg1+': '+stn()[sg1]+'!';
@@ -869,6 +882,15 @@ $('vOk').addEventListener('click',()=>{const p=P();p.car=Object.assign(p.car||{}
   confetti(40);sfx('tada');renderHome();say('Goed gekozen! Haal sterren, dan wordt hij steeds mooier.')});
 
 
+
+$('endUp').addEventListener('click',e=>{const b=e.target.closest('#chest');if(!b||b.classList.contains('open'))return;b.classList.add('open');b.textContent='🪙 +'+chestN;
+  sfx('coin');setTimeout(()=>sfx('coin',{rate:1.2}),180);confetti(18);coinsUI();say('Verrassing! '+chestN+' munten!')});
+function showOff(hostId){const h=$(hostId);if(!h||!G3)return;h.classList.add('showoff');if(ins)setInside(false);G3.resize&&G3.resize();G3.fit();{const c=G3.ctl;G3.cam.position.sub(c.target).multiplyScalar(1.2).add(c.target);c.update()}G3.ctl.autoRotate=true;G3.ctl.autoRotateSpeed=2.2;
+  confetti(60);sfx('tada');setTimeout(rev,400);say('Kijk eens wat ik gebouwd heb!');
+  const x=document.createElement('button');x.className='showx';x.textContent='✖';x.setAttribute('aria-label','Sluiten');document.body.appendChild(x);
+  x.addEventListener('click',()=>{h.classList.remove('showoff');x.remove();G3.ctl.autoRotateSpeed=0.6;G3.resize&&G3.resize();G3.fit()})}
+$('showOff').addEventListener('click',()=>showOff('endHost'));
+$('showOffHome').addEventListener('click',()=>showOff('garageHost'));
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
