@@ -230,6 +230,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
       <h3>Alle bouwstappen bekijken</h3>
       <p class="row"><input type="range" id="peek" min="0" max="12" step="1" style="width:240px" aria-label="Bouwstap"> <span id="peekTxt" class="muted"></span></p>
       <p class="muted">Alleen om te kijken; de echte auto blijft zoals hij is.</p>
+      <h3>Geluiden</h3><p class="muted">Motor-, sprong- en muntgeluiden komen uit het open-sourcespel SuperTuxKart: motor door Iwan "qubodup" Gabovitch en Marianne Gagnon e.a. (CC-BY-SA 3.0), startpiepjes door Ulrich Metzner en qubodup (CC-BY-SA 3.0), botsing door The Audio Monkey (CC-BY-SA 4.0), sprong door ShaneF91 en nitro door Nic3_one (CC0), munt en fanfare publiek domein.</p>
       <p id="syncnote" class="muted"></p>
       <button class="ghost" id="reset">Voortgang van deze speler wissen</button>
     </details>
@@ -450,7 +451,7 @@ $('mixGo').addEventListener('click',()=>{if(LV.some((l,i)=>stg(i)>=1))startRound
 $('toShop').addEventListener('click',openShop);
 $('voiceBtn').addEventListener('click',()=>{const p=P();p.voice=!p.voice;save();renderHome();if(p.voice)say('Hoi '+p.name+'! Ik lees alles voor.')});
 $('sayAgain').addEventListener('click',()=>{if(!R)return;const was=P().voice;P().voice=true;say(R.st.name?'Speel de '+spk(cur().ms[R.sub])+'.':'Welke noot is dit? Lukt het niet? Druk op hulp.');P().voice=was});
-function goHome(){stopRound();if(BZ){clearInterval(BZ.timer);clearInterval(BZ.cd);BZ=null;if(G3)G3.stopBonus()}show('home');renderHome()}
+function goHome(){stopRound();engineOff();if(BZ){clearInterval(BZ.timer);clearInterval(BZ.cd);BZ=null;if(G3)G3.stopBonus()}show('home');renderHome()}
 
 /* ---------- level ---------- */
 let curLv=0;
@@ -543,6 +544,26 @@ function tone(m){const c=ac();if(!c)return;quietUntil=performance.now()+1300;con
   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.4);g.connect(c.destination);
   [[1,'triangle',1],[2,'sine',.35],[3,'sine',.12]].forEach(([k,ty,a])=>{const o=c.createOscillator(),gg=c.createGain();o.type=ty;o.frequency.value=f*k;gg.gain.value=a;o.connect(gg);gg.connect(g);o.start(t);o.stop(t+1.5)})}
 
+/* ---------- echte geluiden (opnames uit SuperTuxKart, zie Voor ouders) ---------- */
+const SF={engine:'sounds/engine.wav',truck:'sounds/truck.wav',jump:'sounds/jump.mp3',coin:'sounds/coin.mp3',nitro:'sounds/nitro.mp3',crash:'sounds/crash.mp3',beep:'sounds/beep.mp3',go:'sounds/go.mp3',tada:'sounds/tada.mp3'};
+const BUF={};let master=null;
+function sfxReady(){const c=ac();if(!c)return null;if(!master){master=c.createGain();master.gain.value=0.7;master.connect(c.destination)}return c}
+async function loadSfx(){const c=sfxReady();if(!c)return;
+  await Promise.all(Object.entries(SF).map(async([k,u])=>{try{const ab=await (await fetch(u)).arrayBuffer();BUF[k]=await new Promise((ok,no)=>c.decodeAudioData(ab,ok,no))}catch(e){}}))}
+function hush(ms){if(S.input==='mic')quietUntil=Math.max(quietUntil,performance.now()+ms)}
+function sfx(k,o={}){const c=sfxReady(),b=BUF[k];if(!c||!b)return false;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=o.rate||1;g.gain.value=o.gain==null?1:o.gain;
+  s.connect(g);g.connect(master);s.start(0,0,o.dur||undefined);hush(((o.dur||b.duration)/(o.rate||1))*1000+250);return true}
+function engKind(){return stage()>=5?'engine':'truck'}
+function rev(){const c=sfxReady(),b=BUF[engKind()];if(!c||!b)return;const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=b;s.loop=true;
+  const base=stage()<1?0.7:0.85;s.playbackRate.setValueAtTime(base,t);s.playbackRate.linearRampToValueAtTime(base*1.7,t+0.45);s.playbackRate.linearRampToValueAtTime(base*1.2,t+0.9);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.55,t+0.08);g.gain.setValueAtTime(0.55,t+0.6);g.gain.linearRampToValueAtTime(0,t+0.95);s.connect(g);g.connect(master);s.start(t,Math.random()*2);s.stop(t+1);hush(1150)}
+let ENG=null;
+function engineOn(){const c=sfxReady(),b=BUF[engKind()];if(!c||!b||ENG)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=0.02;s.loopEnd=b.duration-0.02;g.gain.value=0;s.connect(g);g.connect(master);s.start();
+  g.gain.linearRampToValueAtTime(0.45,c.currentTime+0.4);ENG={s,g}}
+function engineSet(speed){if(!ENG)return;const c=AC;const base=stage()<1?0.7:0.8;ENG.s.playbackRate.setTargetAtTime(base+speed/13,c.currentTime,0.12)}
+function engineOff(){if(!ENG)return;const e=ENG;ENG=null;try{e.g.gain.setTargetAtTime(0,AC.currentTime,0.15);e.s.stop(AC.currentTime+0.6)}catch(x){}}
+document.addEventListener('pointerdown',()=>{if(!master||!Object.keys(BUF).length)loadSfx()},{once:true});
+
 /* beloningsgeluidje: kort, en de microfoon luistert even niet */
 function chime(k){const c=ac();if(!c)return;quietUntil=Math.max(quietUntil,performance.now()+700);const t=c.currentTime;
   const notes=k===2?[1046.5,1318.5,1568]:k===1?[880,1108.7]:[1318.5];
@@ -557,10 +578,10 @@ const SPK={C:'C',D:'D',E:'E',F:'F',G:'G',A:'A',B:'B',H:'H',Cis:'Cis',Es:'Es',Fis
 const spk=m=>{const n=nm(m);return S.set.names==='do'?n:n};
 let nlVoice=null,speaking=false;
 function pickVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const nl=vs.filter(v=>/^nl/i.test(v.lang));
-  nlVoice=nl.find(v=>/Ellen|Claire|Xander|Fleur|Google/i.test(v.name))||nl[0]||null}
+  nlVoice=nl.find(v=>/premium|enhanced|verbeterd/i.test(v.name))||nl.find(v=>/Xander|Ellen|Claire|Fleur|Google/i.test(v.name))||nl[0]||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function say(text,done){const p=P();if(!text||!p.voice||!window.speechSynthesis){done&&done();return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='nl-NL';if(nlVoice)u.voice=nlVoice;u.rate=0.78;u.pitch=1.12;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='nl-NL';if(nlVoice)u.voice=nlVoice;u.rate=0.82;u.pitch=1.0;
     speaking=true;quietUntil=Infinity;
     const end=()=>{speaking=false;quietUntil=performance.now()+450;done&&done();done=null};u.onend=end;u.onerror=end;
     setTimeout(()=>{if(speaking&&quietUntil===Infinity){}},0);speechSynthesis.speak(u);
@@ -668,9 +689,9 @@ function judge(m,src){if(!R||!R.wait)return;const q=cur(),want=q.ms[R.sub],p=P()
     kbClear();kbMark(m,'ok');R.sub=q.ms.length;drawQ({name:true});
     const pr=rnd(first?PRAISE.first:R.hinted?PRAISE.hint:PRAISE.retry);
     $('fb').textContent=(q.ms.length>1?stepWord(q.ms[0],q.ms[1])+'! ':'')+pr;
-    chime(first?2:1);sparkle();if(G3)G3.go(first?1:0.6);
+    if(!sfx('coin',{gain:0.8}))chime(first?2:1);rev();sparkle();if(G3)G3.go(first?1:0.6);
     let sp=null;if(R.streak&&R.streak%5===0){sp=R.streak+' op rij! Wauw!';confetti()}else if(R.streak===3){sp='Drie op rij!';confetti(14)}
-    if(sp)streakPop(sp);say(sp||pr);
+    if(sp){streakPop(sp);sfx('tada',{gain:0.7,dur:1.4})}say(sp||pr);
     R.i++;ladder();save();
     nextT=setTimeout(()=>{if(R.i>=R.seq.length)endRound();else showQ()},first?1500:1900);return}
   R.lastWrong=m;if(R.tries===0)p.miss[want]=(p.miss[want]||0)+1;R.tries++;
@@ -718,7 +739,7 @@ function endRound(){stopRound();const p=P(),o=R.o;let title='Gefinisht!',msg='',
   $('endTitle').textContent=title;$('endMsg').textContent=msg;$('endUp').innerHTML=up;$('endNext').textContent=endAct.t;coinsUI();
   if(sg1>sg0){ // nieuwe bouwstap: eerst de oude auto, dan de onthulling
     $('endBig').hidden=false;$('endBig').textContent='Bouwstap '+sg1+': '+STAGEN[sg1]+'!';
-    place3d('endHost','garage',sg0);setTimeout(()=>{if(view==='end'){if(G3)G3.setCar(sg1,carOpts(),{reveal:true});confetti(70);say('Nieuw! '+STAGEN[sg1]+'!')}},1300);
+    place3d('endHost','garage',sg0);setTimeout(()=>{if(view==='end'){if(G3)G3.setCar(sg1,carOpts(),{reveal:true});confetti(70);sfx('tada');setTimeout(rev,500);setTimeout(()=>say('Nieuw! '+STAGEN[sg1]+'!'),1300)}},1300);
     if(sg1===4)$('endMsg').textContent+=' Kies in de werkplaats je eigen kleur!';
   }else{$('endBig').hidden=true;place3d('endHost','garage',sg1);
     if(sg1<12){const need=NEED[sg1+1]-stars();$('endMsg').textContent+=' Nog '+need+' ster'+(need>1?'ren':'')+' tot: '+STAGEN[sg1+1]+'.'}}
@@ -733,15 +754,15 @@ function startBonus(){if(!G3){$('endBonus').hidden=true;return}
   $('bHelp').textContent='Tik op Spring, op het beeld of de spatiebalk.'+(stage()>=11?' Met raketmotoren kun je in de lucht nog een keer springen!':'');
   const h=$('bonusHost');if(cv3.parentNode!==h)h.prepend(cv3);G3.setCar(stage(),carOpts());
   BZ={coins:0,hits:0,t0:0,timer:0};say('Bonusrit! Tik om te springen. Pak de munten!');
-  G3.startBonus(()=>{BZ.coins++;$('bCoins').textContent=BZ.coins},()=>{BZ.hits++;$('bMsg').textContent='Boem!';setTimeout(()=>{if(BZ&&$('bMsg').textContent==='Boem!')$('bMsg').textContent=''},700)});
-  let n=3;$('bMsg').textContent=n;const cd=setInterval(()=>{n--;if(n>0)$('bMsg').textContent=n;else{clearInterval(cd);$('bMsg').textContent='Gas!';setTimeout(()=>{if($('bMsg').textContent==='Gas!')$('bMsg').textContent=''},600);
-    BZ.t0=performance.now();BZ.timer=setInterval(()=>{const left=Math.max(0,25-(performance.now()-BZ.t0)/1000);$('bTime').textContent=Math.ceil(left);if(left<=0)endBonus()},200)}},800);BZ.cd=cd}
-function endBonus(){if(!BZ)return;clearInterval(BZ.timer);clearInterval(BZ.cd);const p=P();p.coins+=BZ.coins;save();coinsUI();
+  G3.startBonus(()=>{BZ.coins++;$('bCoins').textContent=BZ.coins;sfx('coin',{gain:0.6,rate:1.1})},()=>{BZ.hits++;sfx('crash');$('bMsg').textContent='Boem!';setTimeout(()=>{if(BZ&&$('bMsg').textContent==='Boem!')$('bMsg').textContent=''},700)});
+  let n=3;$('bMsg').textContent=n;engineOn();setTimeout(()=>sfx('beep',{dur:0.5}),2600);const cd=setInterval(()=>{n--;if(n>0){$('bMsg').textContent=n;sfx('beep',{dur:0.5})}else{clearInterval(cd);sfx('go');$('bMsg').textContent='Gas!';setTimeout(()=>{if($('bMsg').textContent==='Gas!')$('bMsg').textContent=''},600);
+    BZ.t0=performance.now();BZ.timer=setInterval(()=>{if(G3)engineSet(G3.speed);const left=Math.max(0,25-(performance.now()-BZ.t0)/1000);$('bTime').textContent=Math.ceil(left);if(left<=0)endBonus()},200)}},800);BZ.cd=cd}
+function endBonus(){if(!BZ)return;clearInterval(BZ.timer);clearInterval(BZ.cd);engineOff();const p=P();p.coins+=BZ.coins;save();coinsUI();
   if(G3)G3.stopBonus();$('bMsg').textContent='';$('bJump').hidden=true;$('bEnd').hidden=false;
   $('bEndT').textContent=BZ.coins?'+'+BZ.coins+' munten!':'Lekker gereden!';
   $('bEndM').textContent=BZ.coins?'Die mag je uitgeven in de werkplaats.'+(BZ.hits?'':' En geen enkele pion geraakt!'):'Probeer de volgende keer de munten in de lucht te pakken.';
   say(BZ.coins?'Je pakte '+BZ.coins+' munten!':'Lekker gereden!');confetti(30);$('endBonus').hidden=true;BZ=null}
-function doJump(e){if(view!=='bonus'||!BZ||!BZ.t0)return;if(e)e.preventDefault();G3&&G3.jump()}
+function doJump(e){if(view!=='bonus'||!BZ||!BZ.t0)return;if(e)e.preventDefault();const was=G3&&G3.bonus&&G3.bonus.jumps;if(G3&&G3.jump()){if(was)sfx('nitro',{gain:0.8,dur:1.2});else sfx('jump')}}
 $('bJump').addEventListener('pointerdown',doJump);
 $('bonusHost').addEventListener('pointerdown',doJump);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&view==='bonus'){doJump(e)}});
