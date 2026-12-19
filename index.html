@@ -124,6 +124,12 @@ p{margin:0 0 10px}
 #endBonus{background:linear-gradient(#ffd84d,#f0a500);color:#2a1d00;box-shadow:0 5px 0 #8a5e00}
 .bmsg{position:absolute;left:0;right:0;top:38%;text-align:center;font-family:"Russo One",sans-serif;font-size:clamp(30px,6vw,60px);color:#fff;text-shadow:0 3px 10px #000;pointer-events:none}
 .reveal .big{font-family:"Russo One",sans-serif;font-size:clamp(26px,5vw,44px);line-height:1.1;color:var(--yel);margin:4px 0}
+.spark{position:absolute;width:0;height:0;pointer-events:none;z-index:8}
+.spark i{position:absolute;left:-10px;top:-12px;font-style:normal;font-size:22px;color:var(--c);animation:spark .85s ease-out forwards}
+@keyframes spark{to{transform:rotate(var(--a)) translateY(-90px) scale(.4);opacity:0}}
+.streak{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:"Russo One",sans-serif;font-size:clamp(34px,7vw,64px);color:var(--yel);text-shadow:0 4px 0 #7a5200,0 8px 20px #000;z-index:9;pointer-events:none;animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}35%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}
+#voiceBtn[aria-pressed=true]{border-color:var(--grn);background:#22c55e18}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .confetti i{position:absolute;top:-20px;width:16px;height:9px;border-radius:2px;animation:fall 2.2s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
@@ -147,7 +153,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
 
 <section id="v-home">
   <div class="top">
-    <div><h1>Roestbak Racer</h1><div class="who" id="who"></div></div>
+    <div><h1>Roestbak Racer</h1><div class="row"><div class="who" id="who"></div><button class="ghost" id="voiceBtn" aria-pressed="true">Voorlezen: aan</button></div></div>
     <span class="coins" aria-label="munten"><span class="coin"></span><span class="cn">0</span></span>
   </div>
   <div class="stage3d" id="garageHost">
@@ -176,7 +182,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
 
   <div class="panel">
     <h2>Levels</h2>
-    <p class="muted">Elk level heeft drie stappen. Elke gehaalde stap is een ster, en sterren knappen je auto op.</p>
+    <p class="muted">Elk level heeft vier stappen. Elke gehaalde stap is een ster, en sterren knappen je auto op.</p>
     <div class="tiles" id="tiles"></div>
   </div>
 
@@ -203,8 +209,9 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
         <li>MIDI werkt niet in Safari op de iPad, wel in Chrome op een computer. Schermtoetsen werken overal.</li>
       </ul>
       <h3>Waarom het zo werkt</h3>
-      <p>De app volgt wat pianopedagogen aanraden: eerst een paar <b>ankernoten</b> (middelste C, de G van de vioolsleutel, de F van de bassleutel), daarna <b>stapjes en sprongetjes</b> vanaf die ankers lezen in plaats van ezelsbruggetjes. Elke set is klein en groeit langzaam. Elk level gaat in drie stappen: <b>met hulp</b> (naam en toets erbij), <b>zelf lezen</b>, en pas dan een <b>racerit</b> tegen het eigen record. Stap 2 en 3 zijn gehaald bij 9 van de 10 meteen goed, de racerit ook binnen 40 seconden. Noten die vaak misgaan komen vaker langs. Bij twee keer mis komt de hulp vanzelf, met de dichtstbijzijnde ankernoot.</p>
+      <p>De app volgt wat pianopedagogen aanraden: eerst een paar <b>ankernoten</b> (middelste C, de G van de vioolsleutel, de F van de bassleutel), daarna <b>stapjes en sprongetjes</b> vanaf die ankers lezen in plaats van ezelsbruggetjes. Elke set is klein en groeit langzaam. Elk level gaat in vier kleine stappen, zodat de hulp stukje bij beetje verdwijnt: <b>1. kijken en spelen</b> (naam erbij en de toets licht op in de schermpiano), <b>2. op je eigen piano</b> (naam erbij, schermpiano weg), <b>3. zelf lezen</b> (7 van de 10), <b>4. racerit</b> (8 van de 10, binnen een minuut). Stap 1 en 2 zijn altijd gehaald als je ze uitspeelt: eerst succes, dan uitdaging. Noten die vaak misgaan komen vaker langs. Bij twee keer mis komt de hulp vanzelf, met de dichtstbijzijnde ankernoot.</p>
       <p>De auto groeit mee met elke ster (12 bouwstappen, van roestig wrak tot raketmotoren en fantasievelgen). Munten zijn bewust schaars: 1 munt per noot die hij zelf meteen goed leest (niet in de hulpstap), 5 bij een nieuwe ster, en munten pakken in de bonusrit, die alleen na een nieuwe ster komt (of bij vrij rijden met hoogstens 3 fouten). Daarmee kiest hij zelf lak, velgen, neon, vlammen, en binnenin: opknappen, racestoelen en gadgets. De complimenten gaan over aanpak: rustig kijken, doorzetten, hulp vragen.</p>
+      <h3>Voorlezen</h3><p>Met <b>Voorlezen</b> (bovenaan, per speler) leest een langzame Nederlandse stem de opdracht, de complimenten en de hulp voor. Handig voor wie nog niet leest. Tijdens het voorlezen luistert de microfoon even niet. Op de iPad gebruikt hij de Nederlandse stem van het apparaat; die kun je mooier maken via Instellingen, Toegankelijkheid, Gesproken materiaal, Stemmen, Nederlands.</p>
       <h3>Speler</h3>
       <p class="row"><label for="nm">Naam van deze speler:</label> <input type="text" id="nm" maxlength="20" autocomplete="off"></p>
       <h3>Notennamen</h3>
@@ -254,6 +261,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
         <div class="cardrow">
           <button class="cardbtn" id="helpbtn">Hulp</button>
           <button class="cardbtn" id="listen">Laat horen</button>
+          <button class="cardbtn" id="sayAgain" aria-label="Nog eens voorlezen">Zeg het nog eens</button>
         </div>
         <div class="helpbox" id="help" hidden></div>
       </div>
@@ -309,7 +317,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- bouwstappen van de auto ---------- */
 const STAGEN=['Roestig wrak','Nieuwe banden','Roest weggeschuurd','Nieuwe ramen en lampen','Gespoten in je eigen kleur','Sportvelgen en remmen','Verlaagd met sportuitlaat','Spoiler','Racestrepen en startnummer','Turbo-blower op de motorkap','Neon onderverlichting','Raketmotoren','Fantasievelgen'];
-const NEED=[0,1,2,4,6,8,10,13,16,19,22,25,28]; // sterren per bouwstap
+const NEED=[0,1,2,3,5,7,9,12,15,19,23,28,34]; // sterren per bouwstap
 const stageOf=st=>{let s=0;for(let i=1;i<NEED.length;i++)if(st>=NEED[i])s=i;return s};
 
 /* winkel: wat je met munten kiest. Per categorie het eerste item gratis. */
@@ -357,12 +365,14 @@ function lvSub(i){const ns=lvNotes(i).slice().sort((a,b)=>a.m-b.m);const cl=new 
   const sl=cl.size>1?'beide sleutels':cl.has('b')?'bassleutel':'vioolsleutel';
   return (names.length<=5?names.join(', '):nm(ns[0].m)+' tot '+nm(ns[ns.length-1].m))+' · '+sl}
 const STEPS=[
- {n:'Met hulp',d:'De naam staat erbij en de toets licht op.',hint:true,need:0},
- {n:'Zelf lezen',d:'Zonder naam. Hulp vragen mag altijd.',hint:false,need:9},
- {n:'Racerit',d:'Nu loopt de stopwatch: binnen 40 seconden over de finish.',hint:false,need:9,race:true,limit:40}];
+ {n:'Kijken en spelen',d:'De naam staat erbij en de toets licht op in de piano op het scherm.',name:true,kb:'hl',need:0,say:'Kijk naar de noot. De toets die oplicht, speel je op de piano.'},
+ {n:'Op je eigen piano',d:'De naam staat er nog bij, maar de schermpiano is weg. Zoek hem op je echte piano.',name:true,kb:'none',need:0,say:'Nu zonder de piano op het scherm. Zoek de toets op je eigen piano.'},
+ {n:'Zelf lezen',d:'Geen naam meer. Lukt het niet? Tik op Hulp.',name:false,kb:'none',need:7,say:'Nu lees je de noot zelf. Lukt het niet? Druk op hulp.'},
+ {n:'Racerit',d:'Lees ze zelf, met de stopwatch aan.',name:false,kb:'none',need:8,race:true,limit:60,say:'Racerit! De stopwatch loopt. Klaar? Rijden maar!'}];
+const NSTEP=STEPS.length;
 
 /* ---------- opslag ---------- */
-const freshP=name=>({name,lv:{},coins:0,owned:[],car:{},hit:{},miss:{},notes:0,first:0,seen:0});
+const freshP=name=>({name,lv:{},coins:0,owned:[],car:{},hit:{},miss:{},notes:0,first:0,seen:0,voice:true});
 const fresh=()=>({players:[freshP('Speler 1'),freshP('Speler 2')],cur:0,input:'mic',
   set:{names:'B',micOct:false,sens:3,custom:['t:C4','t:D4','t:E4','t:F4','t:G4']},updated:0});
 let S=fresh();
@@ -412,7 +422,7 @@ let ins=false;
 function setInside(on){ins=on;document.querySelectorAll('.insbtn').forEach(b=>b.textContent=on?'Bekijk buitenkant':'Bekijk binnenkant');if(G3)G3.inside(on)}
 document.addEventListener('click',e=>{if(e.target.closest('.insbtn'))setInside(!ins)});
 /* ---------- home ---------- */
-function nextLv(){return LV.findIndex((l,i)=>stg(i)<3)}
+function nextLv(){return LV.findIndex((l,i)=>stg(i)<NSTEP)}
 function mixNotes(){const r=[],seen=new Set();LV.forEach((l,i)=>{if(stg(i)>=1)lvNotes(i).forEach(n=>{const k=n.c+n.m;if(!seen.has(k)){seen.add(k);r.push(n)}})});return r.length?r:lvNotes(0)}
 function renderHome(){
   coinsUI();const p=P(),st=stars(),sg=stage();
@@ -423,11 +433,11 @@ function renderHome(){
     :'<div>Je auto is helemaal af. Wat een monster!</div><span><b class="star">'+st+' ★</b></span>';
   const nx=nextLv();
   $('tiles').innerHTML=LV.map((l,i)=>{const s=stg(i);const d=lvd(i);
-    return '<button class="tile'+(s>=3?' done':'')+(i===nx?' next':'')+'" data-lv="'+i+'"><span class="num">'+(i+1)+'. '+esc(l.t)+'</span><small>'+esc(lvSub(i))+'</small>'
-      +'<span class="stars">'+'<b>★</b>'.repeat(s)+'★'.repeat(3-s)+'</span>'+(d.best?'<small>Record: '+d.best.toFixed(1)+'s</small>':'')+'</button>'}).join('');
+    return '<button class="tile'+(s>=NSTEP?' done':'')+(i===nx?' next':'')+'" data-lv="'+i+'"><span class="num">'+(i+1)+'. '+esc(l.t)+'</span><small>'+esc(lvSub(i))+'</small>'
+      +'<span class="stars">'+'<b>★</b>'.repeat(Math.min(s,NSTEP))+'★'.repeat(Math.max(0,NSTEP-s))+'</span>'+(d.best?'<small>Record: '+d.best.toFixed(1)+'s</small>':'')+'</button>'}).join('');
   const mx=mixNotes();$('mixInfo').textContent=LV.some((l,i)=>stg(i)>=1)?'15 noten door elkaar uit alle levels met minstens één ster ('+mx.length+' noten). Levert munten op, geen sterren.':'Haal eerst één ster in een level, dan kun je hier vrij rijden.';
   $('goNext').textContent=nx<0?'Vrij rijden':'Rijden!';
-  inputUI();hearUI();renderMap();renderParent();
+  inputUI();hearUI();renderMap();renderParent();$('voiceBtn').setAttribute('aria-pressed',!!p.voice);$('voiceBtn').textContent=p.voice?'Voorlezen: aan':'Voorlezen: uit';
   if(view==='home')place3d('garageHost','garage',peekStage);
 }
 function renderMap(){const p=P();const ms=[...new Set(LV.flatMap((l,i)=>lvNotes(i).map(n=>n.m)))].sort((a,b)=>a-b);
@@ -435,9 +445,11 @@ function renderMap(){const p=P();const ms=[...new Set(LV.flatMap((l,i)=>lvNotes(
     return '<span class="'+c+'">'+esc(nm(m))+'<small>'+(Math.floor(m/12)-1)+'</small></span>'}).join('')}
 $('who').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.cur=+b.dataset.p;save();peekStage=null;renderHome()});
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)openLevel(+b.dataset.lv)});
-$('goNext').addEventListener('click',()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else{const s=stg(nx);startRound({lv:nx,step:Math.min(s,2)})}});
+$('goNext').addEventListener('click',()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else{const s=stg(nx);startRound({lv:nx,step:Math.min(s,NSTEP-1)})}});
 $('mixGo').addEventListener('click',()=>{if(LV.some((l,i)=>stg(i)>=1))startRound({mix:true});else openLevel(0)});
 $('toShop').addEventListener('click',openShop);
+$('voiceBtn').addEventListener('click',()=>{const p=P();p.voice=!p.voice;save();renderHome();if(p.voice)say('Hoi '+p.name+'! Ik lees alles voor.')});
+$('sayAgain').addEventListener('click',()=>{if(!R)return;const was=P().voice;P().voice=true;say(R.st.name?'Speel de '+spk(cur().ms[R.sub])+'.':'Welke noot is dit? Lukt het niet? Druk op hulp.');P().voice=was});
 function goHome(){stopRound();if(BZ){clearInterval(BZ.timer);clearInterval(BZ.cd);BZ=null;if(G3)G3.stopBonus()}show('home');renderHome()}
 
 /* ---------- level ---------- */
@@ -445,7 +457,7 @@ let curLv=0;
 function openLevel(i){curLv=i;const s=stg(i),d=lvd(i);coinsUI();
   $('lTitle').textContent=(i+1)+'. '+LV[i].t;$('lSub').textContent=LV[i].d+' · '+lvSub(i);
   $('steps').innerHTML=STEPS.map((x,k)=>{const done=s>k,cur=s===k,lock=k>s;
-    return '<button class="step'+(done?' done':'')+(cur?' cur':'')+'" data-k="'+k+'"'+(lock?' disabled':'')+'><span class="n">'+(done?'★':k+1)+'</span><span><b>'+x.n+'</b><span>'+x.d+(x.need?' 9 van de 10 meteen goed.':'')+'</span></span><em>'+(lock?'eerst stap '+k:k===2&&d.best?'record '+d.best.toFixed(1)+'s':done?'nog eens':'start')+'</em></button>'}).join('');
+    return '<button class="step'+(done?' done':'')+(cur?' cur':'')+'" data-k="'+k+'"'+(lock?' disabled':'')+'><span class="n">'+(done?'★':k+1)+'</span><span><b>'+x.n+'</b><span>'+x.d+(x.need?' '+x.need+' van de 10 meteen goed.':' Altijd gehaald als je hem uitspeelt.')+'</span></span><em>'+(lock?'eerst stap '+k:x.race&&d.best?'record '+d.best.toFixed(1)+'s':done?'nog eens':'start')+'</em></button>'}).join('');
   show('level')}
 $('steps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)startRound({lv:curLv,step:+b.dataset.k})});
 
@@ -531,6 +543,30 @@ function tone(m){const c=ac();if(!c)return;quietUntil=performance.now()+1300;con
   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.4);g.connect(c.destination);
   [[1,'triangle',1],[2,'sine',.35],[3,'sine',.12]].forEach(([k,ty,a])=>{const o=c.createOscillator(),gg=c.createGain();o.type=ty;o.frequency.value=f*k;gg.gain.value=a;o.connect(gg);gg.connect(g);o.start(t);o.stop(t+1.5)})}
 
+/* beloningsgeluidje: kort, en de microfoon luistert even niet */
+function chime(k){const c=ac();if(!c)return;quietUntil=Math.max(quietUntil,performance.now()+700);const t=c.currentTime;
+  const notes=k===2?[1046.5,1318.5,1568]:k===1?[880,1108.7]:[1318.5];
+  notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+i*0.07);g.gain.linearRampToValueAtTime(0.12,t+i*0.07+0.01);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.07+0.35);o.connect(g);g.connect(c.destination);o.start(t+i*0.07);o.stop(t+i*0.07+0.4)})}
+function sparkle(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const host=$('staff');const r=host.getBoundingClientRect();
+  const d=document.createElement('div');d.className='spark';d.style.left=(r.left+r.width*0.58)+'px';d.style.top=(r.top+r.height*0.45+scrollY)+'px';
+  d.innerHTML=Array.from({length:12},(_,i)=>'<i style="--a:'+(i*30)+'deg;--c:'+rnd(['#ffc400','#22c55e','#3b82f6','#ff3df2'])+'">★</i>').join('');document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
+function streakPop(t){const d=document.createElement('div');d.className='streak';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1700)}
+
+/* ---------- voorlezen (Nederlands, langzaam) ---------- */
+const SPK={C:'C',D:'D',E:'E',F:'F',G:'G',A:'A',B:'B',H:'H',Cis:'Cis',Es:'Es',Fis:'Fis',Gis:'Gis',Bes:'Bes'};
+const spk=m=>{const n=nm(m);return S.set.names==='do'?n:n};
+let nlVoice=null,speaking=false;
+function pickVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];const nl=vs.filter(v=>/^nl/i.test(v.lang));
+  nlVoice=nl.find(v=>/Ellen|Claire|Xander|Fleur|Google/i.test(v.name))||nl[0]||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,done){const p=P();if(!text||!p.voice||!window.speechSynthesis){done&&done();return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='nl-NL';if(nlVoice)u.voice=nlVoice;u.rate=0.78;u.pitch=1.12;
+    speaking=true;quietUntil=Infinity;
+    const end=()=>{speaking=false;quietUntil=performance.now()+450;done&&done();done=null};u.onend=end;u.onerror=end;
+    setTimeout(()=>{if(speaking&&quietUntil===Infinity){}},0);speechSynthesis.speak(u);
+    setTimeout(()=>{if(speaking){speaking=false;quietUntil=performance.now()+300}},8000);
+  }catch(e){done&&done()}}
+
 /* ---------- invoer: microfoon en MIDI ---------- */
 let midiOk=false,micOk=false,inMsg='';
 function inputUI(){document.querySelectorAll('#inputs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.in===S.input));
@@ -590,9 +626,9 @@ function onNote(m,src){if(src!=='mic'){heardM=m;hearUI();clearTimeout(hearT);hea
 /* ---------- ronde ---------- */
 let R=null,tick=0,nextT=0;
 const PRAISE={
- first:['Goed gekeken!','Rustig gelezen en raak.','Je kijkt eerst en speelt dan. Sterke aanpak!','Precies goed. Je ogen worden snel.','Raak! Die weet je te vinden.'],
- retry:['Je bleef zoeken tot je hem had. Dat is doorzetten!','Fout hoort erbij, en jij zocht verder. Knap.','Opnieuw geprobeerd en gevonden!'],
- hint:['Slim om hulp te vragen. Zo leer je hem.','Met de ankernoot gevonden. Goeie truc!','Hulp gebruikt en zelf gespeeld. Zo leer je.']};
+ first:['Goed zo!','Super!','Knap gelezen!','Ja, raak!','Top!','Heel goed!','Precies goed!','Jij kan dit!'],
+ retry:['Goed gezocht!','Doorgezet, knap!','Gevonden!'],
+ hint:['Goed gebruik van de hulp!','Zo leer je hem!','Gevonden met hulp!']};
 function weighted(notes,prev){const p=P();const pool=notes.filter(n=>notes.length<2||!prev||n.m!==prev.m||n.c!==prev.c);
   const w=pool.map(n=>Math.max(.5,1+2*(p.miss[n.m]||0)-.3*(p.hit[n.m]||0)));let t=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<pool.length;i++){t-=w[i];if(t<=0)return pool[i]}return pool[pool.length-1]}
@@ -605,42 +641,47 @@ function startRound(o){stopRound();const lv=o.mix?null:LV[o.lv];const notes=o.mi
   if(lv&&lv.pair){while(seq.length<len)seq.push(makePair(notes,seq.length?{m:seq[seq.length-1].ms[0],c:notes[0].c}:null))}
   else{if(!o.mix&&o.step===0)notes.slice().sort((a,b)=>a.m-b.m||(a.c<b.c?-1:1)).forEach(n=>{if(seq.length<len)seq.push({c:n.c,ms:[n.m]})});
     while(seq.length<len){const n=weighted(notes,seq.length?{m:seq[seq.length-1].ms[0],c:seq[seq.length-1].c}:null);seq.push({c:n.c,ms:[n.m]})}}
-  const st=o.mix?{hint:false,need:0}:STEPS[o.step];
+  const st=o.mix?{name:false,kb:'none',need:0}:STEPS[o.step];
   R={o,st,seq,i:0,sub:0,first:0,res:[],tries:0,hinted:false,coins:0,t0:0,stars0:stars()};
-  buildKb(notes);
+  buildKb(notes);R.kbShow=st.kb==='hl'||S.input==='screen';$('kb').hidden=!R.kbShow;R.streak=0;
   $('timer').hidden=!st.race;$('timer').textContent='0.0s';
   if(S.input==='mic'&&!mic)startMic();if(S.input==='midi'&&!midiOk)startMidi();
-  ac();show('play');hearUI();place3d('roadHost','road');showQ();
+  ac();show('play');hearUI();place3d('roadHost','road');
+  if(st.say)say(st.say,()=>{if(R&&R.i===0&&view==='play')sayQ()});showQ(true);
   if(st.race){R.t0=performance.now();tick=setInterval(()=>{$('timer').textContent=((performance.now()-R.t0)/1000).toFixed(1)+'s'},100)}}
 function stopRound(){clearInterval(tick);clearTimeout(nextT)}
 const cur=()=>R.seq[R.i];
-function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.hint||R.hinted,done:R.sub},o||{}))}
+function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub},o||{}))}
 function ladder(){$('ladder').innerHTML=R.seq.map((n,i)=>'<span class="'+(i<R.i?(R.res[i]?'ok':'x'):i===R.i?'now':'')+'"></span>').join('')}
-function showQ(){R.tries=0;R.hinted=false;R.wait=true;R.sub=0;$('fb').textContent=cur().ms.length>1?'Speel beide noten, van links naar rechts.':'';$('help').hidden=true;kbClear();
+function showQ(quiet){R.tries=0;R.hinted=false;R.wait=true;R.sub=0;$('fb').textContent=cur().ms.length>1?'Speel beide noten, van links naar rechts.':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
   drawQ();ladder();$('prog').textContent=(R.o.mix?'Vrij rijden':(R.o.lv+1)+'. '+LV[R.o.lv].t+' · '+R.st.n)+' · '+(R.i+1)+' van '+R.seq.length;
-  if(R.st.hint)kbMark(cur().ms[0],'hl')}
+  if(R.st.kb==='hl')kbMark(cur().ms[0],'hl')}
+function sayQ(){if(!R)return;const q=cur();if(R.st.name)say(q.ms.length>1?'Speel '+q.ms.map(spk).join(', en dan ')+'.':'Speel de '+spk(q.ms[0])+'.');else if(R.i===0)say(q.ms.length>1?'Welke twee noten zijn dit?':'Welke noot is dit?')}
 const stepWord=(a,b)=>{const d=diat(b)-diat(a);const k=Math.abs(d);return (k===1?'Stapje':k===2?'Sprongetje':'Sprong')+' '+(d>0?'omhoog':'omlaag')};
 function judge(m,src){if(!R||!R.wait)return;const q=cur(),want=q.ms[R.sub],p=P();
   const ok=m===want||(src==='mic'&&!S.set.micOct&&m%12===want%12);
   if(ok){
-    if(R.sub<q.ms.length-1){R.sub++;kbClear();kbMark(m,'ok');drawQ();if(R.st.hint||R.hinted)kbMark(q.ms[R.sub],'hl');$('fb').textContent='Ja! En nu de tweede...';if(G3)G3.go(0.4);return}
+    if(R.sub<q.ms.length-1){R.sub++;kbClear();kbMark(m,'ok');drawQ();if(R.st.kb==='hl'||R.hinted)kbMark(q.ms[R.sub],'hl');$('fb').textContent='Ja! En nu de tweede...';chime(0);if(G3)G3.go(0.4);return}
     R.wait=false;const first=R.tries===0&&!R.hinted;R.res[R.i]=first;p.notes++;
     q.ms.forEach(mm=>{if(first){p.hit[mm]=(p.hit[mm]||0)+1}});if(first){R.first++;p.first++}
-    const c=first&&!R.st.hint?1:0;p.coins+=c;R.coins+=c;coinsUI();
+    const c=first&&R.st.kb!=='hl'?1:0;p.coins+=c;R.coins+=c;coinsUI();R.streak=first?R.streak+1:0;
     kbClear();kbMark(m,'ok');R.sub=q.ms.length;drawQ({name:true});
-    $('fb').textContent=(q.ms.length>1?stepWord(q.ms[0],q.ms[1])+'! ':'')+rnd(first?PRAISE.first:R.hinted?PRAISE.hint:PRAISE.retry);
-    if(G3)G3.go(first?1:0.6);
+    const pr=rnd(first?PRAISE.first:R.hinted?PRAISE.hint:PRAISE.retry);
+    $('fb').textContent=(q.ms.length>1?stepWord(q.ms[0],q.ms[1])+'! ':'')+pr;
+    chime(first?2:1);sparkle();if(G3)G3.go(first?1:0.6);
+    let sp=null;if(R.streak&&R.streak%5===0){sp=R.streak+' op rij! Wauw!';confetti()}else if(R.streak===3){sp='Drie op rij!';confetti(14)}
+    if(sp)streakPop(sp);say(sp||pr);
     R.i++;ladder();save();
-    nextT=setTimeout(()=>{if(R.i>=R.seq.length)endRound();else showQ()},first?850:1300);return}
+    nextT=setTimeout(()=>{if(R.i>=R.seq.length)endRound();else showQ()},first?1500:1900);return}
   R.lastWrong=m;if(R.tries===0)p.miss[want]=(p.miss[want]||0)+1;R.tries++;
   kbMark(m,'x');drawQ({ghost:m});
   const dir=m>want?'Zoek iets lager, meer naar links.':'Zoek iets hoger, meer naar rechts.';
-  $('fb').textContent='Dat was '+nm(m)+'. '+dir;
+  $('fb').textContent='Dat was '+nm(m)+'. '+dir;say('Dat was de '+spk(m)+'. '+(m>want?'Iets lager.':'Iets hoger.'));
   if(R.tries>=2&&!R.hinted)showHelp();save()}
 const ANK={t:[[28,'de middelste C, op het extra lijntje onder de balk'],[32,'de G: de krul van de vioolsleutel draait om die lijn'],[35,'de hoge C, in de derde tussenruimte'],[39,'de hoge G, net boven de balk']],
  b:[[21,'de lage C, in de tweede tussenruimte'],[24,'de F: de twee puntjes van de bassleutel staan om die lijn'],[28,'de middelste C, op het extra lijntje boven de balk']]};
 function showHelp(){if(!R||!R.wait)return;R.hinted=true;const q=cur(),m=q.ms[R.sub],d=diat(m),bd=q.c==='t'?30:18;
-  drawQ(R.tries?{ghost:R.lastWrong}:{});kbMark(m,'hl');
+  drawQ(R.tries?{ghost:R.lastWrong}:{});$('kb').hidden=false;kbMark(m,'hl');say('Het is de '+spk(m)+'. Kijk, hij licht geel op.');
   let h;
   if(R.sub>0){const pm=q.ms[R.sub-1],dd=d-diat(pm),k=Math.abs(dd);
     h='<b>Kijk naar de stap vanaf de eerste noot.</b><br>'+(k===1?'Van lijn naar ruimte (of andersom) is een stapje: de toets ernaast.':'Van lijn naar lijn (of ruimte naar ruimte) is een sprongetje: sla één witte toets over.')+' '+(dd>0?'Omhoog, naar rechts.':'Omlaag, naar links.')+' Het is '+esc(nm(m))+'. Hij licht geel op.'}
@@ -660,23 +701,24 @@ let endAct=null;
 function endRound(){stopRound();const p=P(),o=R.o;let title='Gefinisht!',msg='',up='',passed=false;
   const secs=R.t0?(performance.now()-R.t0)/1000:0;const sg0=stageOf(R.stars0);
   let newStar=false;const lim=R.st.limit?(LV[o.lv].pair?R.st.limit*1.5:R.st.limit):0;
-  if(!o.mix){const d=lvd(o.lv),s=d.st;passed=R.first>=R.st.need&&(!lim||secs<=lim);
-    if(passed&&s===o.step){d.st=s+1;p.coins+=5;R.coins+=5;newStar=true;up='<span class="tag">+1 ster</span>'}
+  if(!o.mix){const d=lvd(o.lv),s=d.st;passed=R.first>=R.st.need&&(!lim||secs<=lim);if(R.first>=R.seq.length)up+='<span class="tag y">Alles meteen goed!</span>';
+    if(passed&&s===o.step){d.st=s+1;p.coins+=5;R.coins+=5;newStar=true;up+='<span class="tag">+1 ster</span>'}
     if(R.st.race&&passed){if(!d.best||secs<d.best){if(d.best)up+='<span class="tag y">Nieuw record!</span>';d.best=secs}}
     if(R.st.race)up+='<span class="tag y">Tijd: '+secs.toFixed(1)+'s</span>';
-    title=passed?(o.step===2?'Level uitgereden!':'Stap gehaald!'):'Bijna!';
+    title=passed?(o.step===NSTEP-1?'Level uitgereden!':'Stap gehaald!'):'Bijna!';
     const slow=lim&&R.first>=R.st.need&&secs>lim;
-    msg=R.first+' van de 10 meteen goed. '+(passed?(R.st.need?'Je las ze zelf, zonder naam erbij.':'Je hebt gezien waar elke noot op de piano woont.'):slow?'Allemaal goed gelezen, maar net te langzaam: binnen '+lim+' seconden is het doel. Je wordt elke keer sneller.':'Nodig: 9. Elke poging maakt je ogen sneller. Gebruik gerust de hulp.');
-    endAct=passed&&o.step<2?{t:'Volgende stap',f:()=>startRound({lv:o.lv,step:o.step+1})}:passed?{t:'Volgend level',f:()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else startRound({lv:nx,step:Math.min(stg(nx),2)})}}:{t:'Nog een poging',f:()=>startRound(o)};
+    msg=R.first+' van de 10 meteen goed. '+(passed?(R.st.need?'Je las ze zelf, zonder naam erbij.':'Je hebt gezien waar elke noot op de piano woont.'):slow?'Allemaal goed gelezen, maar net te langzaam: binnen '+lim+' seconden is het doel. Je wordt elke keer sneller.':'Nodig: '+R.st.need+'. Elke poging maakt je ogen sneller. Gebruik gerust de hulp.');
+    endAct=passed&&o.step<NSTEP-1?{t:'Volgende stap',f:()=>startRound({lv:o.lv,step:o.step+1})}:passed?{t:'Volgend level',f:()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else startRound({lv:nx,step:Math.min(stg(nx),NSTEP-1)})}}:{t:'Nog een poging',f:()=>startRound(o)};
   }else{msg=R.first+' van de '+R.seq.length+' meteen goed. Je hebt '+R.seq.length+' keer gelezen en gespeeld.';endAct={t:'Nog een rondje',f:()=>startRound(o)}}
   up+='<span class="tag y">+'+R.coins+' munten</span>';
   const bonus=o.mix?R.first>=R.seq.length-3:newStar;$('endBonus').hidden=!bonus;
   const sg1=stage();
-  save();show('end');
+  save();show('end');if(passed||o.mix)confetti(o.mix?20:40);
+  say(passed?(sg1>sg0?title+' En je auto wordt beter!':title+' '+(R.first>=8?'Wat goed gelezen!':'Goed gedaan!')):o.mix?'Gefinisht! Goed gedaan.':'Bijna! Probeer het nog een keer. Jij kan dit.');
   $('endTitle').textContent=title;$('endMsg').textContent=msg;$('endUp').innerHTML=up;$('endNext').textContent=endAct.t;coinsUI();
   if(sg1>sg0){ // nieuwe bouwstap: eerst de oude auto, dan de onthulling
     $('endBig').hidden=false;$('endBig').textContent='Bouwstap '+sg1+': '+STAGEN[sg1]+'!';
-    place3d('endHost','garage',sg0);setTimeout(()=>{if(view==='end'&&G3){G3.setCar(sg1,carOpts(),{reveal:true});confetti()}},1300);
+    place3d('endHost','garage',sg0);setTimeout(()=>{if(view==='end'){if(G3)G3.setCar(sg1,carOpts(),{reveal:true});confetti(70);say('Nieuw! '+STAGEN[sg1]+'!')}},1300);
     if(sg1===4)$('endMsg').textContent+=' Kies in de werkplaats je eigen kleur!';
   }else{$('endBig').hidden=true;place3d('endHost','garage',sg1);
     if(sg1<12){const need=NEED[sg1+1]-stars();$('endMsg').textContent+=' Nog '+need+' ster'+(need>1?'ren':'')+' tot: '+STAGEN[sg1+1]+'.'}}
@@ -690,7 +732,7 @@ function startBonus(){if(!G3){$('endBonus').hidden=true;return}
   show('bonus');$('bEnd').hidden=true;$('bJump').hidden=false;$('bCoins').textContent='0';$('bTime').textContent='25';
   $('bHelp').textContent='Tik op Spring, op het beeld of de spatiebalk.'+(stage()>=11?' Met raketmotoren kun je in de lucht nog een keer springen!':'');
   const h=$('bonusHost');if(cv3.parentNode!==h)h.prepend(cv3);G3.setCar(stage(),carOpts());
-  BZ={coins:0,hits:0,t0:0,timer:0};
+  BZ={coins:0,hits:0,t0:0,timer:0};say('Bonusrit! Tik om te springen. Pak de munten!');
   G3.startBonus(()=>{BZ.coins++;$('bCoins').textContent=BZ.coins},()=>{BZ.hits++;$('bMsg').textContent='Boem!';setTimeout(()=>{if(BZ&&$('bMsg').textContent==='Boem!')$('bMsg').textContent=''},700)});
   let n=3;$('bMsg').textContent=n;const cd=setInterval(()=>{n--;if(n>0)$('bMsg').textContent=n;else{clearInterval(cd);$('bMsg').textContent='Gas!';setTimeout(()=>{if($('bMsg').textContent==='Gas!')$('bMsg').textContent=''},600);
     BZ.t0=performance.now();BZ.timer=setInterval(()=>{const left=Math.max(0,25-(performance.now()-BZ.t0)/1000);$('bTime').textContent=Math.ceil(left);if(left<=0)endBonus()},200)}},800);BZ.cd=cd}
@@ -698,7 +740,7 @@ function endBonus(){if(!BZ)return;clearInterval(BZ.timer);clearInterval(BZ.cd);c
   if(G3)G3.stopBonus();$('bMsg').textContent='';$('bJump').hidden=true;$('bEnd').hidden=false;
   $('bEndT').textContent=BZ.coins?'+'+BZ.coins+' munten!':'Lekker gereden!';
   $('bEndM').textContent=BZ.coins?'Die mag je uitgeven in de werkplaats.'+(BZ.hits?'':' En geen enkele pion geraakt!'):'Probeer de volgende keer de munten in de lucht te pakken.';
-  $('endBonus').hidden=true;BZ=null}
+  say(BZ.coins?'Je pakte '+BZ.coins+' munten!':'Lekker gereden!');confetti(30);$('endBonus').hidden=true;BZ=null}
 function doJump(e){if(view!=='bonus'||!BZ||!BZ.t0)return;if(e)e.preventDefault();G3&&G3.jump()}
 $('bJump').addEventListener('pointerdown',doJump);
 $('bonusHost').addEventListener('pointerdown',doJump);
@@ -706,9 +748,9 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&view==='bonus'){doJ
 $('bNext').addEventListener('click',()=>{show('end');place3d('endHost','garage');});
 $('endAgain').addEventListener('click',()=>startRound(R.o));
 const CONF=['#e3241b','#ffc400','#22c55e','#3b82f6','#ff3df2','#fff'];
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+function confetti(n=50){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const d=document.createElement('div');d.className='confetti';
-  d.innerHTML=Array.from({length:50},()=>'<i style="left:'+Math.random()*100+'%;background:'+rnd(CONF)+';animation-delay:'+(Math.random()*.8)+'s"></i>').join('');
+  d.innerHTML=Array.from({length:n},()=>'<i style="left:'+Math.random()*100+'%;background:'+rnd(CONF)+';animation-delay:'+(Math.random()*.8)+'s"></i>').join('');
   document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 
 /* ---------- ouders ---------- */
