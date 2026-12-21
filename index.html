@@ -385,7 +385,12 @@ const nm=m=>NM[S.set.names||'B'][((m%12)+12)%12];
 const octWord=m=>m===60?'middelste ':m===72?'hoge ':m===48?'lage ':'';
 const N=(c,list)=>list.map(s=>({m:midiOf(s),c}));
 const range=(a,b)=>{const r=[];for(let m=midiOf(a);m<=midiOf(b);m++)if(isWhite(m))r.push(LET[PC.indexOf(m%12)]+(Math.floor(m/12)-1));return r};
+const BEE=['G','F','E','D','E','F','D','C','E','F','G','E','D','E','F','D','E','F','G','E','D','E','F','D','G','F','E','D','E','F','D','C'];
+const BEE_DUR=(()=>{const d=[2,2,4,1,1,1,1,4, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1, 2,2,4,1,1,1,1,4];const o=[0];for(let i=0;i<d.length;i++)o.push(o[i]+d[i]);return o})();
+const song=(c,oct)=>BEE.map(l=>({m:midiOf(l+oct),c}));
 const LV=[
+ {id:'bij-r',t:'🐝 De honingbij · rechts',d:'Uit je pianoboek',notes:N('t',range('C5','G5')),song:song('t',5)},
+ {id:'bij-l',t:'🐝 De honingbij · links',d:'Uit je pianoboek',notes:N('b',range('C3','G3')),song:song('b',3)},
  {id:'l1',t:'Middelste C en buren',d:'Je eerste ankernoot',notes:N('t',['C4','D4','E4'])},
  {id:'l2',t:'Vijf vingers',d:'C tot G, rechterhand',notes:N('t',range('C4','G4'))},
  {id:'l3',t:'Ankernoot G',d:'Rond de krul van de vioolsleutel',notes:N('t',range('F4','C5'))},
@@ -570,10 +575,12 @@ function staffSVG(q,o){o=o||{};const bd=q.c==='t'?30:18,td=bd+8;
     else h+='<line x1="'+(x-8.4)+'" x2="'+(x-8.4)+'" y1="'+(yy+2)+'" y2="'+(yy+46)+'" stroke="'+col+'" stroke-width="2"/>';
     if(lab)h+='<text x="'+x+'" y="168" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="'+col+'">'+esc(lab)+'</text>';
     return h};
-  const xs=q.ms.length>1?[132,214]:[176];
+  const xs=q.ms.length>1?[132,214]:o.next?[112]:[176];
+  if(o.next)o.next.forEach((m,i)=>{s+=head(m,170+i*46,'#a3a8b5','')});
+  if(o.next)s+='<rect x="92" y="18" width="40" height="150" rx="10" fill="#ffd34d33"/>';
   q.ms.forEach((m,i)=>{const done=o.done>i;const now=o.done===i;const col=done?'#16a34a':(q.ms.length>1&&!now&&!done)?'#5b6175':'#12141c';
     s+=head(m,xs[i],col,(o.name||done)?nm(m):'')});
-  if(o.ghost!=null&&diat(o.ghost)!=null&&q.ms.length===1){const gd=diat(o.ghost);if(gd>=bd-7&&gd<=td+7)s+=head(o.ghost,254,'#e0761a','jij: '+nm(o.ghost))}
+  if(o.ghost!=null&&!o.next&&diat(o.ghost)!=null&&q.ms.length===1){const gd=diat(o.ghost);if(gd>=bd-7&&gd<=td+7)s+=head(o.ghost,254,'#e0761a','jij: '+nm(o.ghost))}
   return s+'</svg>'}
 
 /* ---------- piano in beeld ---------- */
@@ -723,11 +730,13 @@ function makePair(notes,prev){const set=new Set(notes.map(n=>n.m));let tries=0;
   return {c:notes[0].c,ms:[notes[0].m,notes[Math.min(1,notes.length-1)].m]}}
 function startRound(o){stopRound();const lv=o.mix?null:LV[o.lv];const notes=o.mix?mixNotes():lvNotes(o.lv);
   const len=o.mix?15:10;const seq=[];
-  if(lv&&lv.pair){while(seq.length<len)seq.push(makePair(notes,seq.length?{m:seq[seq.length-1].ms[0],c:notes[0].c}:null))}
+  if(lv&&lv.song){lv.song.forEach(n=>seq.push({c:n.c,ms:[n.m]}))}
+  else if(lv&&lv.pair){while(seq.length<len)seq.push(makePair(notes,seq.length?{m:seq[seq.length-1].ms[0],c:notes[0].c}:null))}
   else{if(!o.mix&&o.step===0)notes.slice().sort((a,b)=>a.m-b.m||(a.c<b.c?-1:1)).forEach(n=>{if(seq.length<len)seq.push({c:n.c,ms:[n.m]})});
     while(seq.length<len){const n=weighted(notes,seq.length?{m:seq[seq.length-1].ms[0],c:seq[seq.length-1].c}:null);seq.push({c:n.c,ms:[n.m]})}}
-  const st=o.mix?{name:false,kb:'none',need:0}:STEPS[o.step];
-  R={o,st,seq,i:0,sub:0,first:0,res:[],tries:0,hinted:false,coins:0,t0:0,stars0:stars()};
+  let st=o.mix?{name:false,kb:'none',need:0}:STEPS[o.step];
+  if(lv&&lv.song)st=Object.assign({},st,{need:st.need?Math.ceil(st.need*seq.length/10):0,say:o.step===0?'De honingbij! Kijk naar de noot en speel hem op de piano.':st.say});
+  R={song:!!(lv&&lv.song),o,st,seq,i:0,sub:0,first:0,res:[],tries:0,hinted:false,coins:0,t0:0,stars0:stars()};
   buildKb(notes);R.kbShow=st.kb==='hl'||S.input==='screen';$('kb').hidden=!R.kbShow;R.streak=0;
   $('timer').hidden=!st.race;$('timer').textContent='0.0s';
   if(S.input==='mic'&&!mic)startMic();if(S.input==='midi'&&!midiOk)startMidi();
@@ -736,7 +745,7 @@ function startRound(o){stopRound();const lv=o.mix?null:LV[o.lv];const notes=o.mi
   if(st.race){R.t0=performance.now();tick=setInterval(()=>{$('timer').textContent=((performance.now()-R.t0)/1000).toFixed(1)+'s'},100)}}
 function stopRound(){clearInterval(tick);clearTimeout(nextT)}
 const cur=()=>R.seq[R.i];
-function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub},o||{}))}
+function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub,next:R.song?R.seq.slice(R.i+1,R.i+4).map(q=>q.ms[0]):null},o||{}))}
 function ladder(){$('ladder').innerHTML=R.seq.map((n,i)=>'<span class="'+(i<R.i?(R.res[i]?'ok':'x'):i===R.i?'now':'')+'"></span>').join('');
   const g=$('goal');if(R.o.mix){g.textContent='🪙 +'+R.coins;return}
   const need=R.st.need,have=need?R.first:R.i,goal=need||R.seq.length;const got=have>=goal;
@@ -764,9 +773,9 @@ function judge(m,src){if(!R||!R.wait)return;const q=cur(),want=q.ms[R.sub],p=P()
     $('fb').textContent=(q.ms.length>1?stepWord(q.ms[0],q.ms[1])+'! ':'')+pr;
     if(!sfx('coin',{gain:0.8}))chime(first?2:1);rev();sparkle();if(G3)G3.go(first?1:0.6);
     let sp=null;if(R.streak&&R.streak%5===0){sp=R.streak+' op rij! Wauw!';confetti()}else if(R.streak===3){sp='Drie op rij!';confetti(14)}
-    if(sp){streakPop(sp);sfx('tada',{gain:0.7,dur:1.4})}say(sp||pr);
+    if(sp){streakPop(sp);sfx('tada',{gain:0.7,dur:1.4})}if(!R.song||sp)say(sp||pr);
     R.i++;ladder();save();
-    nextT=setTimeout(()=>{if(R.i>=R.seq.length)endRound();else showQ()},first?1500:1900);return}
+    nextT=setTimeout(()=>{if(R.i>=R.seq.length)endRound();else showQ()},R.song?(first?700:1100):(first?1500:1900));return}
   R.lastWrong=m;if(R.tries===0)p.miss[want]=(p.miss[want]||0)+1;R.tries++;
   kbMark(m,'x');drawQ({ghost:m});
   const dir=m>want?'⬅ lager':'hoger ➡';
@@ -802,7 +811,7 @@ function endRound(){stopRound();const p=P(),o=R.o;let title='Gefinisht!',msg='',
     if(R.st.race)up+='<span class="tag y">Tijd: '+secs.toFixed(1)+'s</span>';
     title=passed?(o.step===NSTEP-1?'Level uitgereden!':'Stap gehaald!'):'Bijna!';
     const slow=lim&&R.first>=R.st.need&&secs>lim;
-    msg=R.first+' van de 10 goed!';if(0)msg+=(passed?(R.st.need?'Je las ze zelf, zonder naam erbij.':'Je hebt gezien waar elke noot op de piano woont.'):slow?'Allemaal goed gelezen, maar net te langzaam: binnen '+lim+' seconden is het doel. Je wordt elke keer sneller.':'Nodig: '+R.st.need+'. Elke poging maakt je ogen sneller. Gebruik gerust de hulp.');
+    msg=R.first+' van de '+R.seq.length+' goed!';if(0)msg+=(passed?(R.st.need?'Je las ze zelf, zonder naam erbij.':'Je hebt gezien waar elke noot op de piano woont.'):slow?'Allemaal goed gelezen, maar net te langzaam: binnen '+lim+' seconden is het doel. Je wordt elke keer sneller.':'Nodig: '+R.st.need+'. Elke poging maakt je ogen sneller. Gebruik gerust de hulp.');
     endAct=passed&&o.step<NSTEP-1?{t:'Volgende stap',f:()=>startRound({lv:o.lv,step:o.step+1})}:passed?{t:'Volgend level',f:()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else startRound({lv:nx,step:Math.min(stg(nx),NSTEP-1)})}}:{t:'Nog een poging',f:()=>startRound(o)};
   }else{msg=R.first+' van de '+R.seq.length+' goed!';endAct={t:'Nog een rondje',f:()=>startRound(o)}}
   if(R.coins)up+='<span class="tag y">🪙 +'+R.coins+' gevonden</span>';
@@ -814,6 +823,7 @@ function endRound(){stopRound();const p=P(),o=R.o;let title='Gefinisht!',msg='',
   save();show('end');if(passed||o.mix)confetti(o.mix?20:40);
   say(passed?(sg1>sg0?title+' En je auto wordt beter!':title+' '+(R.learned&&R.learned.length?'Nieuwe noot geleerd!':R.first>=8?'Wat goed gelezen!':'Goed gedaan!')):o.mix?'Gefinisht! Goed gedaan.':'Bijna! Probeer het nog een keer. Jij kan dit.');
   $('showOff').hidden=!(sg1>sg0);
+  if(R.song&&passed){const mel=R.seq.map(q=>q.ms[0]);setTimeout(()=>{if(view!=='end')return;streakPop('🐝 Zo klinkt jouw liedje!');mel.forEach((m,i)=>setTimeout(()=>{if(view==='end')tone(m)},i*(BEE_DUR[i]||1)*420))},2600)}
   $('endTitle').textContent=title;$('endMsg').textContent=msg;$('endUp').innerHTML=up;$('endNext').textContent=endAct.t;coinsUI();
   if(sg1>sg0){ // nieuwe bouwstap: eerst de oude auto, dan de onthulling
     $('endBig').hidden=false;$('endBig').textContent='Bouwstap '+sg1+': '+stn()[sg1]+'!';
