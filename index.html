@@ -153,6 +153,7 @@ p{margin:0 0 10px}
 .chest{font-size:44px;background:#ffd34d22;border:3px solid #ffd34d;border-radius:18px;padding:6px 18px;margin:6px;cursor:pointer;animation:wiggle 1.2s infinite}
 .chest.open{animation:bump .5s;font:800 26px 'Russo One',sans-serif;color:#ffd34d}
 @keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}30%{transform:rotate(0)}}
+.kb .hl[data-f]::after{content:attr(data-f);position:absolute;left:0;right:0;bottom:26px;text-align:center;font:800 26px 'Russo One',sans-serif;color:#d9480f}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .confetti i{position:absolute;top:-20px;width:16px;height:9px;border-radius:2px;animation:fall 2.2s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
@@ -387,10 +388,11 @@ const N=(c,list)=>list.map(s=>({m:midiOf(s),c}));
 const range=(a,b)=>{const r=[];for(let m=midiOf(a);m<=midiOf(b);m++)if(isWhite(m))r.push(LET[PC.indexOf(m%12)]+(Math.floor(m/12)-1));return r};
 const BEE=['G','F','E','D','E','F','D','C','E','F','G','E','D','E','F','D','E','F','G','E','D','E','F','D','G','F','E','D','E','F','D','C'];
 const BEE_DUR=(()=>{const d=[2,2,4,1,1,1,1,4, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1, 2,2,4,1,1,1,1,4];const o=[0];for(let i=0;i<d.length;i++)o.push(o[i]+d[i]);return o})();
+const LETTER=m=>['C','C','D','D','E','F','F','G','G','A','A','B'][((m%12)+12)%12];
 const song=(c,oct)=>BEE.map(l=>({m:midiOf(l+oct),c}));
 const LV=[
- {id:'bij-r',t:'🐝 De honingbij · rechts',d:'Uit je pianoboek',notes:N('t',range('C5','G5')),song:song('t',5)},
- {id:'bij-l',t:'🐝 De honingbij · links',d:'Uit je pianoboek',notes:N('b',range('C3','G3')),song:song('b',3)},
+ {id:'bij-r',t:'🐝 De honingbij · rechts',d:'Uit je pianoboek',notes:N('t',range('C5','G5')),song:song('t',5),fing:{C:1,D:2,E:3,F:4,G:5}},
+ {id:'bij-l',t:'🐝 De honingbij · links',d:'Uit je pianoboek',notes:N('b',range('C3','G3')),song:song('b',3),fing:{G:1,F:2,E:3,D:4,C:5}},
  {id:'l1',t:'Middelste C en buren',d:'Je eerste ankernoot',notes:N('t',['C4','D4','E4'])},
  {id:'l2',t:'Vijf vingers',d:'C tot G, rechterhand',notes:N('t',range('C4','G4'))},
  {id:'l3',t:'Ankernoot G',d:'Rond de krul van de vioolsleutel',notes:N('t',range('F4','C5'))},
@@ -576,7 +578,9 @@ function staffSVG(q,o){o=o||{};const bd=q.c==='t'?30:18,td=bd+8;
     if(lab)h+='<text x="'+x+'" y="168" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="'+col+'">'+esc(lab)+'</text>';
     return h};
   const xs=q.ms.length>1?[132,214]:o.next?[112]:[176];
-  if(o.next)o.next.forEach((m,i)=>{s+=head(m,170+i*46,'#a3a8b5','')});
+  const fy=q.c==='t'?24:140;const fnum=(m,x,col,big)=>o.fing&&o.fing(m)?'<text x="'+x+'" y="'+fy+'" text-anchor="middle" font-family="Russo One,sans-serif" font-size="'+(big?24:17)+'" fill="'+col+'">'+o.fing(m)+'</text>':'';
+  if(o.next)o.next.forEach((m,i)=>{s+=head(m,170+i*46,'#a3a8b5','')+fnum(m,170+i*46,'#a3a8b5',false)});
+  if(o.fing&&q.ms.length===1)s+=fnum(q.ms[0],o.next?112:176,'#d9480f',true);
   if(o.next)s+='<rect x="92" y="18" width="40" height="150" rx="10" fill="#ffd34d33"/>';
   q.ms.forEach((m,i)=>{const done=o.done>i;const now=o.done===i;const col=done?'#16a34a':(q.ms.length>1&&!now&&!done)?'#5b6175':'#12141c';
     s+=head(m,xs[i],col,(o.name||done)?nm(m):'')});
@@ -591,8 +595,8 @@ function buildKb(notes){let lo=Math.min(...notes.map(n=>n.m)),hi=Math.max(...not
   whites.forEach(m=>{h+='<div class="w'+(m===60?' mid':'')+'" data-m="'+m+'">'+(m%12===0?esc(nm(m)):'')+'</div>'});
   for(let m=lo;m<=hi;m++)if(!isWhite(m)){const i=whites.indexOf(m-1);h+='<div class="b" data-m="'+m+'" style="left:'+((i+1)*w-w*.31)+'%;width:'+(w*.62)+'%"></div>'}
   $('kb').innerHTML=h}
-function kbMark(m,cls){const k=$('kb').querySelector('[data-m="'+m+'"]');if(!k)return;k.classList.add(cls);if(cls!=='hl')setTimeout(()=>k.classList.remove(cls),450)}
-function kbClear(){$('kb').querySelectorAll('.hl').forEach(k=>k.classList.remove('hl'))}
+function kbMark(m,cls){const k=$('kb').querySelector('[data-m="'+m+'"]');if(!k)return;k.classList.add(cls);if(cls==='hl'&&R&&R.fing&&R.fing(m))k.dataset.f=R.fing(m);if(cls!=='hl')setTimeout(()=>k.classList.remove(cls),450)}
+function kbClear(){$('kb').querySelectorAll('.hl').forEach(k=>{k.classList.remove('hl');delete k.dataset.f})}
 $('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();const m=+k.dataset.m;tone(m);onNote(m,'screen')});
 
 /* ---------- geluid ---------- */
@@ -736,7 +740,7 @@ function startRound(o){stopRound();const lv=o.mix?null:LV[o.lv];const notes=o.mi
     while(seq.length<len){const n=weighted(notes,seq.length?{m:seq[seq.length-1].ms[0],c:seq[seq.length-1].c}:null);seq.push({c:n.c,ms:[n.m]})}}
   let st=o.mix?{name:false,kb:'none',need:0}:STEPS[o.step];
   if(lv&&lv.song)st=Object.assign({},st,{need:st.need?Math.ceil(st.need*seq.length/10):0,say:o.step===0?'De honingbij! Kijk naar de noot en speel hem op de piano.':st.say});
-  R={song:!!(lv&&lv.song),o,st,seq,i:0,sub:0,first:0,res:[],tries:0,hinted:false,coins:0,t0:0,stars0:stars()};
+  R={fing:lv&&lv.fing?(m=>lv.fing[LETTER(m)]):null,song:!!(lv&&lv.song),o,st,seq,i:0,sub:0,first:0,res:[],tries:0,hinted:false,coins:0,t0:0,stars0:stars()};
   buildKb(notes);R.kbShow=st.kb==='hl'||S.input==='screen';$('kb').hidden=!R.kbShow;R.streak=0;
   $('timer').hidden=!st.race;$('timer').textContent='0.0s';
   if(S.input==='mic'&&!mic)startMic();if(S.input==='midi'&&!midiOk)startMidi();
@@ -745,7 +749,7 @@ function startRound(o){stopRound();const lv=o.mix?null:LV[o.lv];const notes=o.mi
   if(st.race){R.t0=performance.now();tick=setInterval(()=>{$('timer').textContent=((performance.now()-R.t0)/1000).toFixed(1)+'s'},100)}}
 function stopRound(){clearInterval(tick);clearTimeout(nextT)}
 const cur=()=>R.seq[R.i];
-function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub,next:R.song?R.seq.slice(R.i+1,R.i+4).map(q=>q.ms[0]):null},o||{}))}
+function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub,next:R.song?R.seq.slice(R.i+1,R.i+4).map(q=>q.ms[0]):null,fing:R.fing},o||{}))}
 function ladder(){$('ladder').innerHTML=R.seq.map((n,i)=>'<span class="'+(i<R.i?(R.res[i]?'ok':'x'):i===R.i?'now':'')+'"></span>').join('');
   const g=$('goal');if(R.o.mix){g.textContent='🪙 +'+R.coins;return}
   const need=R.st.need,have=need?R.first:R.i,goal=need||R.seq.length;const got=have>=goal;
@@ -758,7 +762,7 @@ function flyCoin(n){const t=document.querySelector('#v-play .cn');const s=$('sta
 function showQ(quiet){R.tries=0;R.hinted=false;R.wait=true;R.sub=0;$('fb').textContent=cur().ms.length>1?'2 noten ➡':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
   drawQ();ladder();$('prog').textContent=(R.o.mix?'Vrij rijden':(R.o.lv+1)+'. '+LV[R.o.lv].t+' · '+R.st.n)+' · '+(R.i+1)+' van '+R.seq.length;
   if(R.st.kb==='hl')kbMark(cur().ms[0],'hl')}
-function sayQ(){if(!R)return;const q=cur();if(R.st.name)say(q.ms.length>1?'Speel '+q.ms.map(spk).join(', en dan ')+'.':'Speel de '+spk(q.ms[0])+'.');else if(R.i===0)say(q.ms.length>1?'Welke twee noten zijn dit?':'Welke noot is dit?')}
+function sayQ(){if(!R)return;const q=cur();if(R.st.name)say(q.ms.length>1?'Speel '+q.ms.map(spk).join(', en dan ')+'.':'Speel de '+spk(q.ms[0])+(R.fing&&R.fing(q.ms[0])?', met vinger '+R.fing(q.ms[0])+'.':'.'));else if(R.i===0)say(q.ms.length>1?'Welke twee noten zijn dit?':'Welke noot is dit?')}
 const stepWord=(a,b)=>{const d=diat(b)-diat(a);const k=Math.abs(d);return (k===1?'Stapje':k===2?'Sprongetje':'Sprong')+' '+(d>0?'omhoog':'omlaag')};
 function judge(m,src){if(!R||!R.wait)return;const q=cur(),want=q.ms[R.sub],p=P();
   const ok=m===want||(src==='mic'&&!S.set.micOct&&m%12===want%12);
@@ -794,7 +798,7 @@ function showHelp(){if(!R||!R.wait)return;R.hinted=true;const q=cur(),m=q.ms[R.s
     h='<b>Het is de '+esc(nm(m))+'.</b><br>';
     if(dist===0)h+='⚓ Ankernoot!';
     else{const k=Math.abs(dist);h+='⚓ '+esc(an)+' '+(dist>0?'⬆':'⬇')+' '+k+' stapje'+(k>1?'s':'')}}
-  $('help').innerHTML=h;$('help').hidden=false}
+  if(R.fing&&R.fing(m))h+='<br>✋ Vinger '+R.fing(m);$('help').innerHTML=h;$('help').hidden=false}
 $('helpbtn').addEventListener('click',showHelp);
 $('listen').addEventListener('click',()=>{if(R)tone(cur().ms[R.sub]||cur().ms[0])});
 $('stop').addEventListener('click',goHome);
