@@ -241,7 +241,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
         <li>MIDI werkt niet in Safari op de iPad, wel in Chrome op een computer. Schermtoetsen werken overal.</li>
       </ul>
       <h3>Waarom het zo werkt</h3>
-      <p>De app volgt wat pianopedagogen aanraden: eerst een paar <b>ankernoten</b> (middelste C, de G van de vioolsleutel, de F van de bassleutel), daarna <b>stapjes en sprongetjes</b> vanaf die ankers lezen in plaats van ezelsbruggetjes. Elke set is klein en groeit langzaam. Elk level gaat in vier kleine stappen, zodat de hulp stukje bij beetje verdwijnt: <b>1. kijken en spelen</b> (naam erbij en de toets licht op in de schermpiano), <b>2. op je eigen piano</b> (naam erbij, schermpiano weg), <b>3. zelf lezen</b> (7 van de 10), <b>4. racerit</b> (8 van de 10, en probeer je eigen record te verbeteren). Stap 1 en 2 zijn altijd gehaald als je ze uitspeelt: eerst succes, dan uitdaging. Noten die vaak misgaan komen vaker langs. Bij twee keer mis komt de hulp vanzelf, met de dichtstbijzijnde ankernoot.</p>
+      <p>De app volgt wat pianopedagogen aanraden: eerst een paar <b>ankernoten</b> (middelste C, de G van de vioolsleutel, de F van de bassleutel), daarna <b>stapjes en sprongetjes</b> vanaf die ankers lezen in plaats van ezelsbruggetjes. Elke set is klein en groeit langzaam. Elk level gaat in vier kleine stappen, zodat de hulp stukje bij beetje verdwijnt: <b>1. kijken en spelen</b> (naam erbij en de toets licht op in de schermpiano), <b>2. op je eigen piano</b> (naam erbij, schermpiano weg), <b>3. zelf lezen</b> (7 van de 10), <b>4. racerit</b> (8 van de 10, en probeer je eigen record te verbeteren). Stap 1 en 2 zijn altijd gehaald als je ze uitspeelt: eerst succes, dan uitdaging. Noten die vaak misgaan komen vaker langs. Vingernummers staan erbij zoals in het pianoboek. Bij zelf lezen verdwijnt het nummer van een noot zodra die een paar keer meteen goed ging, zodat ze echt de plek op de balk leren lezen. Na een fout of als ze even twijfelen (4 seconden) komt het nummer vanzelf terug. Een toon die nog doorklinkt telt nooit als fout. Bij twee keer mis komt de hulp vanzelf, met de dichtstbijzijnde ankernoot.</p>
       <p>De auto groeit mee met elke ster (12 bouwstappen). Sterren staan voor echt kunnen, dus die zijn de vaste beloning. Munten zijn bewust een <b>verrassing</b> en geen betaling per noot (onderzoek binnen de zelfdeterminatietheorie laat zien dat vooraf beloofde beloningen per prestatie het plezier ondermijnen): af en toe vind je een munt, en na een rondje staat er soms een schatkist. Met munten kiezen ze zelf kleur, velgen, interieur en spullen voor de garage. De racerit gaat om je eigen record verbeteren, zonder tijdslimiet om te slagen. Alle levels en stappen zijn vrij te kiezen; de app wijst de volgende stap aan. Nieuwe noten die ze echt kennen worden gevierd, en met 📣 laten ze hun auto groot aan jullie zien. De auto van de broer staat in de garage, zonder ranglijst.</p>
       <h3>Voorlezen</h3><p>Met de luidspreker-knop bovenaan (per speler) leest een Nederlandse stem de opdrachten, complimenten en hulp voor. Op de iPad gebruikt hij de Nederlandse stem van het apparaat. Tijdens het voorlezen luistert de microfoon even niet.</p>
       <h3>Speler</h3>
@@ -393,14 +393,14 @@ const song=(c,oct)=>BEE.map(l=>({m:midiOf(l+oct),c}));
 const LV=[
  {id:'bij-r',t:'🐝 De honingbij · rechts',d:'Uit je pianoboek',notes:N('t',range('C5','G5')),song:song('t',5),fing:{C:1,D:2,E:3,F:4,G:5}},
  {id:'bij-l',t:'🐝 De honingbij · links',d:'Uit je pianoboek',notes:N('b',range('C3','G3')),song:song('b',3),fing:{G:1,F:2,E:3,D:4,C:5}},
- {id:'l1',t:'Middelste C en buren',d:'Je eerste ankernoot',notes:N('t',['C4','D4','E4'])},
- {id:'l2',t:'Vijf vingers',d:'C tot G, rechterhand',notes:N('t',range('C4','G4'))},
+ {id:'l1',t:'Middelste C en buren',d:'Je eerste ankernoot',notes:N('t',['C4','D4','E4']),fing:{C:1,D:2,E:3,F:4,G:5}},
+ {id:'l2',t:'Vijf vingers',d:'C tot G, rechterhand',notes:N('t',range('C4','G4')),fing:{C:1,D:2,E:3,F:4,G:5}},
  {id:'l3',t:'Ankernoot G',d:'Rond de krul van de vioolsleutel',notes:N('t',range('F4','C5'))},
  {id:'l4',t:'Hele octaaf',d:'Van middelste C tot hoge C',notes:N('t',range('C4','C5'))},
  {id:'l5',t:'Stapjes en sprongetjes',d:'Twee noten: lees de stap',notes:N('t',range('C4','A4')),pair:true},
- {id:'l6',t:'Bassleutel: ankernoot F',d:'Linkerhand, F tot C',notes:N('b',range('F3','C4'))},
+ {id:'l6',t:'Bassleutel: ankernoot F',d:'Linkerhand, F tot C',notes:N('b',range('F3','C4')),fing:{C:1,B:2,A:3,G:4,F:5}},
  {id:'l7',t:'Diepe bas',d:'Lage C tot middelste C',notes:N('b',range('C3','C4'))},
- {id:'l8',t:'Hoog in de vioolsleutel',d:'Hoge C tot G',notes:N('t',range('C5','G5'))},
+ {id:'l8',t:'Hoog in de vioolsleutel',d:'Hoge C tot G',notes:N('t',range('C5','G5')),fing:{C:1,D:2,E:3,F:4,G:5}},
  {id:'l9',t:'Twee sleutels',d:'Viool en bas door elkaar',notes:N('t',range('C4','C5')).concat(N('b',range('C3','B3')))},
  {id:'eigen',t:'Eigen set',d:'Noten uit je pianoboek',notes:null}];
 const CUS_T=range('C4','G5'),CUS_B=range('F2','C4');
@@ -708,7 +708,7 @@ function micTick(){if(!mic)return;const b=mic.buf;mic.an.getFloatTimeDomainData(
   const m=Math.round(69+12*Math.log2(f/440));if(m<36||m>96)return;
   if(m===mic.cand)mic.cnt++;else{mic.cand=m;mic.cnt=1}
   hear(m);
-  if((mic.armed&&mic.cnt>=2)||(m!==mic.last&&mic.cnt>=4)){mic.armed=false;mic.floor=r;mic.last=m;onNote(m,'mic')}}
+  if((mic.armed&&mic.cnt>=2)||(m!==mic.last&&mic.cnt>=6)){mic.armed=false;mic.floor=r;mic.last=m;onNote(m,'mic')}}
 let heardM=null;
 function hear(m){heardM=m;hearUI()}
 function hearUI(){const on=heardM!=null;$('hear').classList.toggle('on',on);
@@ -747,9 +747,12 @@ function startRound(o){stopRound();const lv=o.mix?null:LV[o.lv];const notes=o.mi
   ac();show('play');hearUI();place3d('roadHost','road');
   if(st.say)say(st.say,()=>{if(R&&R.i===0&&view==='play')sayQ()});showQ(true);
   if(st.race){R.t0=performance.now();tick=setInterval(()=>{$('timer').textContent=((performance.now()-R.t0)/1000).toFixed(1)+'s'},100)}}
-function stopRound(){clearInterval(tick);clearTimeout(nextT)}
+function stopRound(){clearInterval(tick);clearTimeout(nextT);if(R)clearTimeout(R.hesT)}
 const cur=()=>R.seq[R.i];
-function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub,next:R.song?R.seq.slice(R.i+1,R.i+4).map(q=>q.ms[0]):null,fing:R.fing},o||{}))}
+// vingernummer: altijd in de hulpstappen; bij zelf lezen alleen zolang een noot nog nieuw is, of na een fout of aarzeling
+function fingShow(m,isNow){if(!R||!R.fing||!R.fing(m))return false;if(R.st.kb==='hl'||R.st.name)return true;
+  if(isNow&&(R.tries>0||R.hinted||R.hes))return true;return (P().hit[m]||0)<4}
+function drawQ(o){$('staff').innerHTML=staffSVG(cur(),Object.assign({name:R.st.name||R.hinted,done:R.sub,next:R.song?R.seq.slice(R.i+1,R.i+4).map(q=>q.ms[0]):null,fing:R.fing?(m=>fingShow(m,m===cur().ms[R.sub])?R.fing(m):null):null},o||{}))}
 function ladder(){$('ladder').innerHTML=R.seq.map((n,i)=>'<span class="'+(i<R.i?(R.res[i]?'ok':'x'):i===R.i?'now':'')+'"></span>').join('');
   const g=$('goal');if(R.o.mix){g.textContent='🪙 +'+R.coins;return}
   const need=R.st.need,have=need?R.first:R.i,goal=need||R.seq.length;const got=have>=goal;
@@ -759,16 +762,18 @@ function flyCoin(n){const t=document.querySelector('#v-play .cn');const s=$('sta
   const d=document.createElement('div');d.className='fly';d.textContent='+'+n+' 🪙';d.style.left=(s.left+s.width/2)+'px';d.style.top=(s.top+s.height/3)+'px';
   d.style.setProperty('--dx',(e.left-(s.left+s.width/2))+'px');d.style.setProperty('--dy',(e.top-(s.top+s.height/3))+'px');document.body.appendChild(d);
   setTimeout(()=>{d.remove();t.parentNode.classList.remove('bump');void t.parentNode.offsetWidth;t.parentNode.classList.add('bump')},950)}
-function showQ(quiet){R.tries=0;R.hinted=false;R.wait=true;R.sub=0;$('fb').textContent=cur().ms.length>1?'2 noten ➡':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
+function showQ(quiet){R.tries=0;R.hinted=false;R.hes=false;clearTimeout(R.hesT);R.hesT=setTimeout(()=>{if(R&&R.wait&&view==='play'&&R.fing&&R.fing(cur().ms[R.sub])&&!fingShow(cur().ms[R.sub],false)){R.hes=true;drawQ()}},4500);R.wait=true;R.sub=0;R.qT=performance.now();$('fb').textContent=cur().ms.length>1?'2 noten ➡':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
   drawQ();ladder();$('prog').textContent=(R.o.mix?'Vrij rijden':(R.o.lv+1)+'. '+LV[R.o.lv].t+' · '+R.st.n)+' · '+(R.i+1)+' van '+R.seq.length;
   if(R.st.kb==='hl')kbMark(cur().ms[0],'hl')}
-function sayQ(){if(!R)return;const q=cur();if(R.st.name)say(q.ms.length>1?'Speel '+q.ms.map(spk).join(', en dan ')+'.':'Speel de '+spk(q.ms[0])+(R.fing&&R.fing(q.ms[0])?', met vinger '+R.fing(q.ms[0])+'.':'.'));else if(R.i===0)say(q.ms.length>1?'Welke twee noten zijn dit?':'Welke noot is dit?')}
+function sayQ(){if(!R)return;const q=cur();if(R.st.name)say(q.ms.length>1?'Speel '+q.ms.map(spk).join(', en dan ')+'.':'Speel de '+spk(q.ms[0])+(fingShow(q.ms[0],true)?', met vinger '+R.fing(q.ms[0])+'.':'.'));else if(R.i===0)say(q.ms.length>1?'Welke twee noten zijn dit?':'Welke noot is dit?')}
 const stepWord=(a,b)=>{const d=diat(b)-diat(a);const k=Math.abs(d);return (k===1?'Stapje':k===2?'Sprongetje':'Sprong')+' '+(d>0?'omhoog':'omlaag')};
 function judge(m,src){if(!R||!R.wait)return;const q=cur(),want=q.ms[R.sub],p=P();
+  if(src==='mic'&&R.prevOk!=null&&m%12===R.prevOk%12&&m%12!==want%12)return; // vorige toon klinkt nog door: niet fout rekenen
   const ok=m===want||(src==='mic'&&!S.set.micOct&&m%12===want%12);
+  if(!ok&&src==='mic'&&(performance.now()-(R.qT||0)<800||(R.prevOk!=null&&((m-R.prevOk)%12+12)%12===7)))return; // naklank of boventoon van de vorige noot
   if(ok){
-    if(R.sub<q.ms.length-1){R.sub++;kbClear();kbMark(m,'ok');drawQ();if(R.st.kb==='hl'||R.hinted)kbMark(q.ms[R.sub],'hl');$('fb').textContent='Ja! En nu de tweede...';chime(0);if(G3)G3.go(0.4);return}
-    R.wait=false;const first=R.tries===0&&!R.hinted;R.res[R.i]=first;p.notes++;
+    if(R.sub<q.ms.length-1){R.prevOk=m;R.sub++;kbClear();kbMark(m,'ok');drawQ();if(R.st.kb==='hl'||R.hinted)kbMark(q.ms[R.sub],'hl');$('fb').textContent='Ja! En nu de tweede...';chime(0);if(G3)G3.go(0.4);return}
+    R.wait=false;clearTimeout(R.hesT);R.prevOk=m;const first=R.tries===0&&!R.hinted;R.res[R.i]=first;p.notes++;
     q.ms.forEach(mm=>{if(first){p.hit[mm]=(p.hit[mm]||0)+1}});if(first){R.first++;p.first++}
     const c=Math.random()<0.16?1:0;p.coins+=c;R.coins+=c;if(c){flyCoin(c);setTimeout(()=>sfx('coin',{rate:1.25}),850)}setTimeout(coinsUI,900);
     if(first){const h=p.hit[want]||0,x=p.miss[want]||0;if(h>=5&&h>=3*x&&!(h-1>=5&&h-1>=3*x)){R.learned=(R.learned||[]).concat(nm(want))}}R.streak=first?R.streak+1:0;
