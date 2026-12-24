@@ -383,8 +383,10 @@ const GAD=[['dobbel','Dobbelstenen aan de spiegel',40],['hond','Wiebelhondje op 
 /* ---------- noten ---------- */
 const PC=[0,2,4,5,7,9,11],LET='CDEFGAB';
 const NM={B:['C','Cis','D','Es','E','F','Fis','G','Gis','A','Bes','B'],H:['C','Cis','D','Es','E','F','Fis','G','Gis','A','Bes','H'],do:['do','do#','re','mib','mi','fa','fa#','sol','sol#','la','sib','si']};
-const midiOf=s=>{const i=LET.indexOf(s[0]),o=+s.slice(1);return 12*(o+1)+PC[i]};
-const diat=m=>{const o=Math.floor(m/12)-1,i=PC.indexOf(m%12);return i<0?null:o*7+i};
+const midiOf=s=>{const i=LET.indexOf(s[0]);let k=1,a=0;if(s[1]==='b'){a=-1;k=2}else if(s[1]==='#'){a=1;k=2}const o=+s.slice(k);return 12*(o+1)+PC[i]+a};
+const ACC={1:['D','♭'],3:['E','♭'],6:['F','♯'],8:['A','♭'],10:['B','♭']};
+const diat=m=>{const o=Math.floor(m/12)-1,i=PC.indexOf(m%12);if(i>=0)return o*7+i;const a=ACC[m%12];return a?o*7+LET.indexOf(a[0]):null};
+const accSVG=(m,x,yy,col)=>!PC.includes(((m%12)+12)%12)&&ACC[m%12]?'<text x="'+(x-24)+'" y="'+(yy+7)+'" text-anchor="middle" font-family="Noto Music,serif" font-size="30" fill="'+col+'">'+ACC[m%12][1]+'</text>':'';
 const fromDiat=d=>12*(Math.floor(d/7)+1)+PC[((d%7)+7)%7];
 const isWhite=m=>PC.includes(m%12);
 const nm=m=>NM[S.set.names||'B'][((m%12)+12)%12];
@@ -396,6 +398,11 @@ const BEE_D=[2,2,4,1,1,1,1,4, 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1, 2,2,4,1,1,1,1,4];
 const BEE_DUR=(()=>{const d=BEE_D;const o=[0];for(let i=0;i<d.length;i++)o.push(o[i]+d[i]);return o})();
 const LETTER=m=>['C','C','D','D','E','F','F','G','G','A','A','B'][((m%12)+12)%12];
 const song=(c,oct)=>BEE.map(l=>({m:midiOf(l+oct),c}));
+function J(id,t,d,str,updown){const parts=str.split('|').map(p=>p.split(' '));let seq=[],lines=[],dur=[];
+  const add=arr=>{const a=seq.length;arr.forEach((s,k)=>{seq.push({m:midiOf(s),c:'t'});dur.push(k===arr.length-1?2:1)});lines.push([a,seq.length])};
+  if(updown){add(parts[0]);add(parts[0].slice(0,-1).reverse())}else parts.forEach(add);
+  const ms=[...new Set(seq.map(n=>n.m))].sort((a,b)=>a-b);
+  return {id,t:'🎷 '+t,d,adult:true,notes:ms.map(m=>({m,c:'t'})),song:seq,lines,dur}}
 const LV=[
  // regels van het liedje (begin, eind) en duur per noot in tellen
  {id:'bij-r',t:'🐝 De honingbij · rechts',d:'Uit je pianoboek',notes:N('t',range('C5','G5')),song:song('t',5),lines:[[0,8],[8,24],[24,32]],dur:BEE_D,fing:{C:1,D:2,E:3,F:4,G:5}},
@@ -409,7 +416,15 @@ const LV=[
  {id:'l7',t:'Diepe bas',d:'Lage C tot middelste C',notes:N('b',range('C3','C4'))},
  {id:'l8',t:'Hoog in de vioolsleutel',d:'Hoge C tot G',notes:N('t',range('C5','G5')),fing:{C:1,D:2,E:3,F:4,G:5}},
  {id:'l9',t:'Twee sleutels',d:'Viool en bas door elkaar',notes:N('t',range('C4','C5')).concat(N('b',range('C3','B3')))},
- {id:'eigen',t:'Eigen set',d:'Noten uit je pianoboek',notes:null}];
+ {id:'eigen',t:'Eigen set',d:'Noten uit je pianoboek',notes:null},
+ // volwassenen: jazztoonladders (alleen zichtbaar voor spelers 3 en 4)
+ J('jz1','C majeur (Ionisch)','Warming-up, op en neer','C4 D4 E4 F4 G4 A4 B4 C5',true),
+ J('jz2','D Dorisch','De mineur van ii in C','D4 E4 F4 G4 A4 B4 C5 D5',true),
+ J('jz3','G Mixolydisch','De ladder bij G7','G4 A4 B4 C5 D5 E5 F5 G5',true),
+ J('jz4','C mineur-pentatonisch','Vijf tonen, altijd raak','C4 Eb4 F4 G4 Bb4 C5',true),
+ J('jz5','C blues','Pentatonisch plus de blue note','C4 Eb4 F4 F#4 G4 Bb4 C5',true),
+ J('jz6','C bebop (dominant)','Mixolydisch met doorgaande B','C4 D4 E4 F4 G4 A4 Bb4 B4 C5',true),
+ J('jz7','ii–V–I in C','Dm7, G7, Cmaj7 gebroken','D4 F4 A4 C5|G4 B4 D5 F5|C4 E4 G4 B4',false)];
 const CUS_T=range('C4','G5'),CUS_B=range('F2','C4');
 function lvNotes(i){const l=LV[i];if(l.notes)return l.notes;
   const c=S.set.custom||[];const r=c.map(k=>({c:k[0],m:midiOf(k.slice(2))}));return r.length?r:N('t',['C4','D4','E4'])}
@@ -426,11 +441,12 @@ const NSTEP=STEPS.length;
 
 /* ---------- opslag ---------- */
 const freshP=name=>({name,lv:{},coins:0,owned:[],car:{},hit:{},miss:{},notes:0,first:0,seen:0,voice:true});
-const fresh=()=>({players:[freshP('Speler 1'),freshP('Speler 2')],cur:0,input:'mic',
+const fresh=()=>({players:[freshP('Speler 1'),freshP('Speler 2'),freshP('Speler 3'),freshP('Speler 4')],cur:0,input:'mic',
   set:{names:'B',micOct:false,sens:3,custom:['t:C4','t:D4','t:E4','t:F4','t:G4']},updated:0});
 let S=fresh();
 function load(o){const f=fresh();const r=Object.assign(f,o);r.set=Object.assign(fresh().set,o.set||{});
-  r.players=(o.players&&o.players.length?o.players:f.players).map(p=>Object.assign(freshP(p.name||'Speler'),p));return r}
+  r.players=(o.players&&o.players.length?o.players:f.players).map(p=>Object.assign(freshP(p.name||'Speler'),p));
+  while(r.players.length<4)r.players.push(freshP('Speler '+(r.players.length+1)));return r}
 try{const raw=localStorage.getItem(KEY);if(raw)S=load(JSON.parse(raw))}catch(e){}
 let db=null,saving=false,pending=false;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb()}
@@ -449,9 +465,11 @@ async function pushDb(){if(!db)return;if(saving){pending=true;return}saving=true
 }catch(e){}})();
 
 const P=()=>S.players[S.cur];
+const isAdult=()=>S.cur>=2;
+const visLv=()=>{const a=[],k=[];LV.forEach((l,i)=>(l.adult?a:k).push(i));return isAdult()?a.concat(k):k};
 const stg=i=>(P().lv[LV[i].id]||{}).st||0;
 const lvd=i=>{const id=LV[i].id;return P().lv[id]||(P().lv[id]={st:0,best:null})};
-const stars=()=>LV.reduce((a,l,i)=>a+stg(i),0);
+const stars=()=>visLv().reduce((a,i)=>a+stg(i),0);
 const stage=()=>stageOf(stars());
 function carOpts(p){p=p||P();const c=p.car||{};return {color:c.color||'#c8102e',finish:c.finish||'metallic',rim:c.rim||'chrome',wingCarbon:c.wing==='carbon',
   stripe:c.stripe||'#f5f5f5',num:c.num||7,neon:c.neon||'#2ad4ff',flame:c.flame||'oranje',fant:c.fant||'plasma',type:c.type||'race',int:c.int||'wrak',seat:c.seat||'#b3121b',gad:c.gad||[]}}
@@ -468,15 +486,15 @@ function init3d(){if(G3||!window.__car3d)return;
   }catch(e){$('loading3d').textContent='3D lukt niet op dit apparaat. Het spel werkt gewoon.';G3=null}}
 window.addEventListener('car3d',init3d);
 function place3d(host,mode,st){if(!G3)return;const h=$(host);if(cv3.parentNode!==h)h.prepend(cv3);
-  G3.setMode(mode);G3.setCar(st!=null?st:stage(),carOpts());if(G3.setDecor)G3.setDecor(P().deco||[],P().name);if(G3.setNeighbor){const q=S.players.find((x,i)=>i!==S.cur&&x.car&&x.car.type);G3.setNeighbor(q?stageOf(LV.reduce((a,l)=>a+((q.lv[l.id]||{}).st||0),0)):0,q?carOpts(q):null,q?q.name:'')}if(host==='garageHost'&&needPick())G3.setCar(0,Object.assign(carOpts(),{type:pickT,int:'wrak',gad:[]}));if(mode==='garage'&&ins&&(host==='garageHost'||host==='shopHost'))G3.inside(true);else if(ins){ins=false;setInside(false)}}
+  G3.setMode(mode);G3.setCar(st!=null?st:stage(),carOpts());if(G3.setDecor)G3.setDecor(P().deco||[],P().name);if(G3.setNeighbor){const q=[S.players[S.cur^1]].find(x=>x&&x.car&&x.car.type);G3.setNeighbor(q?stageOf(LV.reduce((a,l)=>a+((q.lv[l.id]||{}).st||0),0)):0,q?carOpts(q):null,q?q.name:'')}if(host==='garageHost'&&needPick())G3.setCar(0,Object.assign(carOpts(),{type:pickT,int:'wrak',gad:[]}));if(mode==='garage'&&ins&&(host==='garageHost'||host==='shopHost'))G3.inside(true);else if(ins){ins=false;setInside(false)}}
 document.addEventListener('visibilitychange',()=>{if(G3)G3.paused=document.hidden});
 
 let ins=false;
 function setInside(on){ins=on;document.querySelectorAll('.insbtn').forEach(b=>b.textContent=on?'🚗 Buiten':'👀 Binnen');if(G3)G3.inside(on)}
 document.addEventListener('click',e=>{if(e.target.closest('.insbtn'))setInside(!ins)});
 /* ---------- home ---------- */
-function nextLv(){return LV.findIndex((l,i)=>stg(i)<NSTEP)}
-function mixNotes(){const r=[],seen=new Set();LV.forEach((l,i)=>{if(stg(i)>=1)lvNotes(i).forEach(n=>{const k=n.c+n.m;if(!seen.has(k)){seen.add(k);r.push(n)}})});return r.length?r:lvNotes(0)}
+function nextLv(){const v=visLv().find(i=>stg(i)<NSTEP);return v==null?-1:v}
+function mixNotes(){const r=[],seen=new Set();visLv().forEach(i=>{if(stg(i)>=1)lvNotes(i).forEach(n=>{const k=n.c+n.m;if(!seen.has(k)){seen.add(k);r.push(n)}})});return r.length?r:lvNotes(visLv()[0])}
 let pickT='race';const pickSaid={};
 function needPick(){return !(P().car||{}).type}
 function renderHome(){
@@ -491,21 +509,21 @@ function renderHome(){
   $('nextup').innerHTML=sg<12?'<div>🔧 '+esc(stn()[sg+1])+'</div><span><b class="star">nog '+(NEED[sg+1]-st)+' ⭐</b></span>'
     :'<div>🏆 Helemaal af!</div><span><b class="star">'+st+' ⭐</b></span>';
   const nx=nextLv();
-  $('tiles').innerHTML=LV.map((l,i)=>{const s=stg(i);const d=lvd(i);
-    return '<button class="tile'+(s>=NSTEP?' done':'')+(i===nx?' next':'')+'" data-lv="'+i+'"><span class="num">'+(i+1)+'. '+esc(l.t)+'</span><small>'+esc(lvSub(i))+'</small>'
+  $('tiles').innerHTML=visLv().map((i,ix)=>{const l=LV[i];const s=stg(i);const d=lvd(i);
+    return '<button class="tile'+(s>=NSTEP?' done':'')+(i===nx?' next':'')+'" data-lv="'+i+'"><span class="num">'+(ix+1)+'. '+esc(l.t)+'</span><small>'+esc(lvSub(i))+'</small>'
       +'<span class="stars">'+'<b>★</b>'.repeat(Math.min(s,NSTEP))+'★'.repeat(Math.max(0,NSTEP-s))+'</span>'+'</button>'}).join('');
-  const mx=mixNotes();$('mixInfo').textContent=LV.some((l,i)=>stg(i)>=1)?'':'🔒 Eerst 1 ⭐';
+  const mx=mixNotes();$('mixInfo').textContent=visLv().some(i=>stg(i)>=1)?'':'🔒 Eerst 1 ⭐';
   $('goNext').textContent=nx<0?'Vrij rijden':'Rijden!';
   inputUI();hearUI();renderMap();renderParent();$('voiceBtn').setAttribute('aria-pressed',!!p.voice);$('voiceBtn').textContent=p.voice?'🔊':'🔇';$('voiceBtn').setAttribute('aria-label',p.voice?'Voorlezen staat aan':'Voorlezen staat uit');
   if(view==='home')place3d('garageHost','garage',peekStage);
 }
-function renderMap(){const p=P();const ms=[...new Set(LV.flatMap((l,i)=>lvNotes(i).map(n=>n.m)))].sort((a,b)=>a-b);
+function renderMap(){const p=P();const ms=[...new Set(visLv().flatMap(i=>lvNotes(i).map(n=>n.m)))].sort((a,b)=>a-b);
   $('nmap').innerHTML=ms.map(m=>{const h=p.hit[m]||0,x=p.miss[m]||0;const c=h+x===0?'':h>=5&&h>=3*x?'g':h>=2&&h>x?'y':x>0?'r':'';
     return '<span class="'+c+'">'+esc(nm(m))+'<small>'+(Math.floor(m/12)-1)+'</small></span>'}).join('')}
 $('who').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;S.cur=+b.dataset.p;save();peekStage=null;renderHome()});
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)openLevel(+b.dataset.lv)});
 $('goNext').addEventListener('click',()=>{const nx=nextLv();if(nx<0)startRound({mix:true});else{const s=stg(nx);startRound({lv:nx,step:Math.min(s,NSTEP-1)})}});
-$('mixGo').addEventListener('click',()=>{if(LV.some((l,i)=>stg(i)>=1))startRound({mix:true});else openLevel(0)});
+$('mixGo').addEventListener('click',()=>{if(visLv().some(i=>stg(i)>=1))startRound({mix:true});else openLevel(visLv()[0])});
 $('toShop').addEventListener('click',openShop);
 $('voiceBtn').addEventListener('click',()=>{const p=P();p.voice=!p.voice;save();renderHome();if(p.voice)say('Hoi! Ik lees alles voor.')});
 $('sayAgain').addEventListener('click',()=>{if(!R)return;const was=P().voice;P().voice=true;say(R.st.name?'Speel de '+spk(cur().ms[R.sub])+'.':'Welke noot is dit? Lukt het niet? Druk op hulp.');P().voice=was});
@@ -514,7 +532,7 @@ function goHome(){stopRound();engineOff();if(BZ){clearInterval(BZ.timer);clearIn
 /* ---------- level ---------- */
 let curLv=0;
 function openLevel(i){curLv=i;const s=stg(i),d=lvd(i);coinsUI();
-  $('lTitle').textContent=(i+1)+'. '+LV[i].t;$('lSub').textContent=lvSub(i);
+  $('lTitle').textContent=(visLv().indexOf(i)+1)+'. '+LV[i].t;$('lSub').textContent=lvSub(i);
   $('steps').innerHTML=STEPS.map((x,k)=>{const done=s>k,cur=s===k,lock=false;
     return '<button class="step'+(done?' done':'')+(cur?' cur':'')+'" data-k="'+k+'"'+(lock?' disabled':'')+'><span class="n">'+(done?'★':k+1)+'</span><span><b>'+['👀 ','🎹 ','📖 ','🏁 '][k]+x.n+'</b></span><em>'+(lock?'🔒':x.race&&d.best?'⏱ '+d.best.toFixed(1)+'s':done?'🔁':'▶')+'</em></button>'}).join('');
   {const el=$('flowBox');const l=LV[i];el.hidden=!l.song;if(l.song){const best=(P().flow||{})[l.id]||{};
@@ -586,7 +604,7 @@ function staffSVG(q,o){o=o||{};const bd=q.c==='t'?30:18,td=bd+8;
   const head=(m,x,col,lab)=>{const d=diat(m);if(d==null)return '';const yy=y(d);let h='';
     for(let k=bd-2;k>=d;k-=2)h+='<line x1="'+(x-17)+'" x2="'+(x+17)+'" y1="'+y(k)+'" y2="'+y(k)+'" stroke="'+col+'" stroke-width="1.8"/>';
     for(let k=td+2;k<=d;k+=2)h+='<line x1="'+(x-17)+'" x2="'+(x+17)+'" y1="'+y(k)+'" y2="'+y(k)+'" stroke="'+col+'" stroke-width="1.8"/>';
-    h+='<ellipse cx="'+x+'" cy="'+yy+'" rx="9.2" ry="6.6" transform="rotate(-22 '+x+' '+yy+')" fill="'+col+'"/>';
+    h+='<ellipse cx="'+x+'" cy="'+yy+'" rx="9.2" ry="6.6" transform="rotate(-22 '+x+' '+yy+')" fill="'+col+'"/>'+accSVG(m,x,yy,col);
     if(d<bd+4)h+='<line x1="'+(x+8.4)+'" x2="'+(x+8.4)+'" y1="'+(yy-2)+'" y2="'+(yy-46)+'" stroke="'+col+'" stroke-width="2"/>';
     else h+='<line x1="'+(x-8.4)+'" x2="'+(x-8.4)+'" y1="'+(yy+2)+'" y2="'+(yy+46)+'" stroke="'+col+'" stroke-width="2"/>';
     if(lab)h+='<text x="'+x+'" y="168" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="'+col+'">'+esc(lab)+'</text>';
@@ -777,7 +795,7 @@ function flyCoin(n){const t=document.querySelector('#v-play .cn');const s=$('sta
   d.style.setProperty('--dx',(e.left-(s.left+s.width/2))+'px');d.style.setProperty('--dy',(e.top-(s.top+s.height/3))+'px');document.body.appendChild(d);
   setTimeout(()=>{d.remove();t.parentNode.classList.remove('bump');void t.parentNode.offsetWidth;t.parentNode.classList.add('bump')},950)}
 function showQ(quiet){R.tries=0;R.hinted=false;R.hes=false;clearTimeout(R.hesT);R.hesT=setTimeout(()=>{if(R&&R.wait&&view==='play'&&R.fing&&R.fing(cur().ms[R.sub])&&!fingShow(cur().ms[R.sub],false)){R.hes=true;drawQ()}},4500);R.wait=true;R.sub=0;R.qT=performance.now();$('fb').textContent=cur().ms.length>1?'2 noten ➡':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
-  drawQ();ladder();$('prog').textContent=(R.o.mix?'Vrij rijden':(R.o.lv+1)+'. '+LV[R.o.lv].t+' · '+R.st.n)+' · '+(R.i+1)+' van '+R.seq.length;
+  drawQ();ladder();$('prog').textContent=(R.o.mix?'Vrij rijden':(visLv().indexOf(R.o.lv)+1)+'. '+LV[R.o.lv].t+' · '+R.st.n)+' · '+(R.i+1)+' van '+R.seq.length;
   if(R.st.kb==='hl')kbMark(cur().ms[0],'hl')}
 function sayQ(){if(!R)return;const q=cur();if(R.st.name)say(q.ms.length>1?'Speel '+q.ms.map(spk).join(', en dan ')+'.':'Speel de '+spk(q.ms[0])+(fingShow(q.ms[0],true)?', met vinger '+R.fing(q.ms[0])+'.':'.'));else if(R.i===0)say(q.ms.length>1?'Welke twee noten zijn dit?':'Welke noot is dit?')}
 const stepWord=(a,b)=>{const d=diat(b)-diat(a);const k=Math.abs(d);return (k===1?'Stapje':k===2?'Sprongetje':'Sprong')+' '+(d>0?'omhoog':'omlaag')};
@@ -966,7 +984,7 @@ function flowDraw(pg){const [a,b]=R.pages[Math.max(0,pg)];const ns=R.notes.slice
     const col=n.hit?'#16a34a':now?'#12141c':past?'#c9a227':'#12141c';
     if(now)s+='<rect id="fcur" x="'+(x-22)+'" y="16" width="44" height="152" rx="10" fill="#ffd34d" opacity=".8"/>';
     for(let q=bd-2;q>=d;q-=2)s+='<line x1="'+(x-16)+'" x2="'+(x+16)+'" y1="'+y(q)+'" y2="'+y(q)+'" stroke="'+col+'" stroke-width="1.8"/>';
-    const half=n.d>=2;s+='<ellipse cx="'+x+'" cy="'+yy+'" rx="9" ry="6.5" transform="rotate(-22 '+x+' '+yy+')" fill="'+(half?'#fff':col)+'" stroke="'+col+'" stroke-width="'+(half?2.4:0)+'"/>';
+    const half=n.d>=2;s+='<ellipse cx="'+x+'" cy="'+yy+'" rx="9" ry="6.5" transform="rotate(-22 '+x+' '+yy+')" fill="'+(half?'#fff':col)+'" stroke="'+col+'" stroke-width="'+(half?2.4:0)+'"/>'+accSVG(n.m,x,yy,col);
     s+=d<bd+4?'<line x1="'+(x+8.2)+'" x2="'+(x+8.2)+'" y1="'+(yy-2)+'" y2="'+(yy-44)+'" stroke="'+col+'" stroke-width="2"/>':'<line x1="'+(x-8.2)+'" x2="'+(x-8.2)+'" y1="'+(yy+2)+'" y2="'+(yy+44)+'" stroke="'+col+'" stroke-width="2"/>';
     if(R.fing&&R.fing(n.m))s+='<text x="'+x+'" y="'+(c==='t'?24:140)+'" text-anchor="middle" font-family="Russo One,sans-serif" font-size="'+(now?22:16)+'" fill="'+(now?'#d9480f':'#8a90a0')+'">'+R.fing(n.m)+'</text>';
     if(n.hit)s+='<text x="'+x+'" y="168" text-anchor="middle" font-size="16">⭐</text>'});
