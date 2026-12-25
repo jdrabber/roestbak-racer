@@ -941,9 +941,13 @@ function startBonus(){if(!G3){$('endBonus').hidden=true;return}
   $('bHelp').textContent=kind==='track'?'Stuur met ◀ ▶, of tik links of rechts op het beeld. Blijf op de weg en pak de munten!':'Tik op Spring, op het beeld of de spatiebalk.'+(stage()>=11?' Met raketmotoren kun je in de lucht nog een keer springen!':'');
   const h=$('bonusHost');if(cv3.parentNode!==h)h.prepend(cv3);G3.setCar(stage(),carOpts());
   BZ={kind,coins:0,hits:0,t0:0,timer:0};say(kind==='track'?'Bochtenrit! Stuur naar links en rechts. Pak de munten!':'Bonusrit! Tik om te springen. Pak de munten!');
-  G3[kind==='track'?'startTrack':'startBonus'](()=>{BZ.coins++;$('bCoins').textContent=BZ.coins;sfx('coin',{gain:0.6,rate:1.1})},()=>{BZ.hits++;sfx('crash');$('bMsg').textContent='Boem!';setTimeout(()=>{if(BZ&&$('bMsg').textContent==='Boem!')$('bMsg').textContent=''},700)});
+  G3[kind==='track'?'startTrack':'startBonus']((n=1)=>{BZ.coins+=n;$('bCoins').textContent=BZ.coins;sfx('coin',{gain:0.6,rate:1.1})},()=>{BZ.hits++;sfx('crash');$('bMsg').textContent='Boem!';setTimeout(()=>{if(BZ&&$('bMsg').textContent==='Boem!')$('bMsg').textContent=''},700)},bonusPower);
   let n=3;$('bMsg').textContent=n;engineOn();setTimeout(()=>sfx('beep',{dur:0.5}),2600);const cd=setInterval(()=>{n--;if(n>0){$('bMsg').textContent=n;sfx('beep',{dur:0.5})}else{clearInterval(cd);sfx('go');$('bMsg').textContent='Gas!';setTimeout(()=>{if($('bMsg').textContent==='Gas!')$('bMsg').textContent=''},600);
-    BZ.t0=performance.now();BZ.timer=setInterval(()=>{if(G3)engineSet(G3.speed);const left=Math.max(0,25-(performance.now()-BZ.t0)/1000);$('bTime').textContent=Math.ceil(left);if(left<=0)endBonus()},200)}},800);BZ.cd=cd}
+    BZ.t0=performance.now();BZ.timer=setInterval(()=>{if(G3)engineSet(G3.speed);const left=Math.max(0,25-(performance.now()-BZ.t0)/1000);if(left<=2.4&&!BZ.fin){BZ.fin=1;G3.finishLine&&G3.finishLine()}$('bTime').textContent=Math.ceil(left);if(left<=0)endBonus()},200)}},800);BZ.cd=cd}
+function bonusPower(k){if(!BZ)return;const T={ramp:'Schans! 🚀',boost:'Turbo! ⚡',star:'Magneet! 🧲',pot:'Pot met goud! +5',finish:'🏁 Finish!'};
+  $('bMsg').textContent=T[k]||'';const msg=$('bMsg').textContent;setTimeout(()=>{if(BZ&&$('bMsg').textContent===msg)$('bMsg').textContent=''},1100);
+  if(k==='ramp'||k==='boost')sfx('nitro',{gain:0.8,dur:1.2});else if(k==='star')sfx('tada',{gain:0.5,dur:1});else if(k==='pot'){sfx('coin');setTimeout(()=>sfx('coin',{rate:1.2}),150);setTimeout(()=>sfx('coin',{rate:1.4}),300);confetti(15)}else if(k==='finish'){confetti(40);sfx('tada',{gain:0.6})}
+  if(k==='star'||k==='pot')say(k==='star'?'Magneet!':'Pot met goud!')}
 function endBonus(){if(!BZ)return;clearInterval(BZ.timer);clearInterval(BZ.cd);engineOff();const p=P();p.coins+=BZ.coins;save();coinsUI();
   if(G3){G3.stopBonus();G3.stopTrack&&G3.stopTrack();G3.setMode('road')}$('bMsg').textContent='';$('bJump').hidden=true;$('bLeft').hidden=$('bRight').hidden=true;$('bEnd').hidden=false;
   $('bEndT').textContent=BZ.coins?'+'+BZ.coins+' munten!':'Lekker gereden!';
@@ -1704,6 +1708,31 @@ function buildRig(type,stage,o={}){
   car.userData.fit=T?{ty:1.0,d:1.12}:{ty:0.9,d:1.08};
   return car}
 
+
+/* ---------- spannende extra's in de bonusritten ---------- */
+let THR=null;
+function thrillKit(){if(THR)return THR;const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+  const chev=cv(128,256,(x,w,h)=>{x.fillStyle='#062b3a';x.fillRect(0,0,w,h);x.strokeStyle='#2ae8ff';x.lineWidth=16;x.lineJoin='round';for(let k=0;k<3;k++){x.beginPath();x.moveTo(18,200-k*70);x.lineTo(64,150-k*70);x.lineTo(110,200-k*70);x.stroke()}});
+  const check=cv(256,64,(x,w,h)=>{for(let i=0;i<16;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(i*16,j*16,16,16)}});
+  const st=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?0.13:0.32,a=i*Math.PI/5+Math.PI/2;i?st.lineTo(Math.cos(a)*r,Math.sin(a)*r):st.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+  THR={
+    padMat:new THREE.MeshStandardMaterial({map:chev,emissive:0x1ad6ff,emissiveMap:chev,emissiveIntensity:1.1,roughness:0.4}),
+    rampMat:new THREE.MeshStandardMaterial({color:0xffc400,roughness:0.5}),rampDark:new THREE.MeshStandardMaterial({color:0x222222,roughness:0.6}),
+    starGeo:new THREE.ExtrudeGeometry(st,{depth:0.08,bevelEnabled:true,bevelSize:0.03,bevelThickness:0.03}),starMat:new THREE.MeshStandardMaterial({color:0xffd400,emissive:0xffa000,emissiveIntensity:0.9,metalness:0.6,roughness:0.3}),
+    potMat:new THREE.MeshStandardMaterial({color:0x1b1b1b,roughness:0.5,metalness:0.4}),goldMat:new THREE.MeshStandardMaterial({color:0xffcf33,emissive:0xffa800,emissiveIntensity:0.7,metalness:0.8,roughness:0.25}),
+    checkMat:new THREE.MeshStandardMaterial({map:check,roughness:0.6}),postMat:new THREE.MeshStandardMaterial({color:0xe3241b,roughness:0.5})};return THR}
+function mkPad(){const k=thrillKit();const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.7),k.padMat);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.PI/2;m.position.y=0.02;const g=new THREE.Group();g.add(m);return g}
+function mkRamp(){const k=thrillKit();const sh=new THREE.Shape();sh.moveTo(-1.1,0);sh.lineTo(1.1,0);sh.lineTo(1.1,0.62);sh.lineTo(-1.1,0);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:1.7,bevelEnabled:false}),k.rampMat);m.position.z=-0.85;m.castShadow=m.receiveShadow=true;
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.64,1.72),k.rampDark);edge.position.set(1.1,0.31,0);const g=new THREE.Group();g.add(m,edge);return g}
+function mkStar(){const k=thrillKit();const m=new THREE.Mesh(k.starGeo,k.starMat);m.position.z=-0.04;const g=new THREE.Group();const spin=new THREE.Group();spin.add(m);g.add(spin);g.userData.spin=spin;return g}
+function mkPot(){const k=thrillKit();const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.SphereGeometry(0.32,20,14,0,Math.PI*2,0.5,Math.PI-0.5),k.potMat);pot.position.y=0;g.add(pot);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(0.26,0.05,8,20),k.potMat);rim.rotation.x=Math.PI/2;rim.position.y=0.26;g.add(rim);
+  for(let i=0;i<7;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),k.goldMat);c.position.set(Math.cos(i)*0.14,0.3+Math.random()*0.08,Math.sin(i)*0.14);g.add(c)}
+  const spin=new THREE.Group();g.userData.spin=g;return g}
+function mkArch(width){const k=thrillKit();const g=new THREE.Group();const pg=new THREE.BoxGeometry(0.22,3.2,0.22);
+  [-width/2,width/2].forEach(z=>{const p=new THREE.Mesh(pg,k.postMat);p.position.set(0,1.6,z);p.castShadow=true;g.add(p)});
+  const top=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.7,width+0.3),k.checkMat);top.position.y=3.1;g.add(top);return g}
 /* ---------- gekke extra's: worden op de auto gezet aan de hand van zijn afmetingen ---------- */
 function addFx(car,list){if(!list||!list.length)return car;car.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(car);
   const mn=bb.min,mx=bb.max,cx=(mn.x+mx.x)/2,top=mx.y,len=mx.x-mn.x,wid=mx.z-mn.z;car.userData.anim=car.userData.anim||[];
@@ -1913,18 +1942,24 @@ class Garage{
     this.light();this.resize()}
   go(a=1){this.boost=Math.max(this.boost,a)}
   /* ---- bonusrit: springen over pionnen en munten pakken ---- */
-  startBonus(onCoin,onHit){this.stopBonus();this.setMode('road');
+  startBonus(onCoin,onHit,onPower){this.stopBonus();this.setMode('road');
     this.cam.position.set(3.2,1.7,10.5);this.cam.lookAt(3.2,1.0,0);
     if(!this.coneGeo){this.coneGeo=new THREE.ConeGeometry(0.28,0.75,24);this.coneMat=new THREE.MeshStandardMaterial({color:0xff5a00,roughness:0.5});
       this.bandMat=new THREE.MeshStandardMaterial({color:0xf4f4f4,roughness:0.4});
       this.coinGeo=new THREE.CylinderGeometry(0.26,0.26,0.05,32);this.coinMat=new THREE.MeshPhysicalMaterial({color:0xffc83a,metalness:0.7,roughness:0.25,emissive:0xffa800,emissiveIntensity:0.55})}
-    this.bonus={y:0,vy:0,jumps:0,objs:[],next:1.2,onCoin,onHit,hitT:0};this.speed=8;}
+    this.bonus={y:0,vy:0,jumps:0,objs:[],next:1.2,onCoin,onHit,onPower,hitT:0};this.speed=8;}
   stopBonus(){const b=this.bonus;if(!b)return;b.objs.forEach(o=>this.scene.remove(o.m));this.bonus=null;if(this.car){this.car.position.y=0;this.car.rotation.z=0}}
   jump(){const b=this.bonus;if(!b)return false;
     if(b.y<=0.35&&b.vy<=0){b.vy=8.4;b.jumps=1;return true}if(b.y>0&&b.vy<0&&b.jumps>=1&&b.y<1.1){b.buf=0.25}
     if(this.stage>=11&&b.jumps<2){b.vy=8;b.jumps=2;this.boost=1;return true}return false}
   spawn(){const b=this.bonus;const r=Math.random();
-    if(r<0.45){const n=1+(Math.random()<0.35?1:0);for(let i=0;i<n;i++){const g=new THREE.Group();const c=new THREE.Mesh(this.coneGeo,this.coneMat);c.position.y=0.375;c.castShadow=true;g.add(c);
+    if(r>=0.62){const X=16;let o;
+      if(r<0.74){o={m:mkRamp(),k:'ramp',x:X};const n=5;for(let i=0;i<n;i++){const m=new THREE.Mesh(this.coinGeo,this.coinMat);m.rotation.x=Math.PI/2;const a=i/(n-1),y=1.4+Math.sin(a*Math.PI)*2.4;m.position.set(X+3+i*1.3,y,0.2);this.scene.add(m);b.objs.push({m,k:'coin',x:X+3+i*1.3,y})}}
+      else if(r<0.86){o={m:mkPad(),k:'pad',x:X};for(let i=0;i<4;i++){const m=new THREE.Mesh(this.coinGeo,this.coinMat);m.rotation.x=Math.PI/2;m.position.set(X+2.5+i*1.1,0.75,0.2);this.scene.add(m);b.objs.push({m,k:'coin',x:X+2.5+i*1.1,y:0.75})}}
+      else if(r<0.95){o={m:mkStar(),k:'star',x:X,y:1.3};o.m.scale.setScalar(1.7)}
+      else{o={m:mkPot(),k:'pot',x:X,y:1.7};o.m.scale.setScalar(1.4)}
+      o.m.position.set(o.x,o.y||0,o.k==='ramp'||o.k==='pad'?0.3:0.2);this.scene.add(o.m);b.objs.push(o);b.next=1.6+Math.random()*1.0;return}
+    if(r<0.33){const n=1+(Math.random()<0.35?1:0);for(let i=0;i<n;i++){const g=new THREE.Group();const c=new THREE.Mesh(this.coneGeo,this.coneMat);c.position.y=0.375;c.castShadow=true;g.add(c);
         const band=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.19,0.1,24),this.bandMat);band.position.y=0.45;g.add(band);
         const base=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.05,0.62),this.coneMat);base.position.y=0.025;g.add(base);
         g.position.set(16+i*0.7,0,0.3);this.scene.add(g);b.objs.push({m:g,k:'cone',x:16+i*0.7})}}
@@ -1936,14 +1971,20 @@ class Garage{
     b.vy-=17*dt;b.y=Math.max(0,b.y+b.vy*dt);if(b.y===0){b.vy=0;b.jumps=0;if(b.buf>0){b.buf=0;b.vy=8.4;b.jumps=1}}b.buf=Math.max(0,(b.buf||0)-dt);
     if(car){car.position.y=b.y;car.rotation.z=b.y>0?Math.max(-0.15,Math.min(0.15,b.vy*0.02)):Math.sin(t*30)*b.hitT*0.05}
     b.hitT=Math.max(0,b.hitT-dt);
-    for(const o of b.objs){o.x-=this.speed*dt;o.m.position.x=o.x;if(o.k==='coin')o.m.rotation.z+=dt*5;
+    b.mag=Math.max(0,(b.mag||0)-dt);
+    for(const o of b.objs){o.x-=this.speed*dt;o.m.position.x=o.x;if(o.k==='coin')o.m.rotation.z+=dt*5;if(o.m.userData.spin)o.m.userData.spin.rotation.y+=dt*3;
+      if(o.k==='coin'&&!o.done&&b.mag>0&&o.x<10&&o.x>-1){o.y+=(b.y+0.75-o.y)*Math.min(1,dt*5);o.x-=dt*6;o.m.position.set(o.x,o.y,0.2)}
       if(o.done)continue;
+      if(o.k==='ramp'&&Math.abs(o.x)<1.2&&b.y<0.4){o.done=true;b.vy=11.5;b.jumps=2;b.y=0.4;this.boost=Math.max(this.boost,0.7);b.onPower&&b.onPower('ramp')}
+      if(o.k==='pad'&&Math.abs(o.x)<1.4&&b.y<0.5){o.done=true;this.boost=1.4;b.onPower&&b.onPower('boost')}
+      if((o.k==='star'||o.k==='pot')&&Math.abs(o.x)<2&&Math.abs(o.y-(b.y+0.75))<0.85){o.done=true;o.m.visible=false;if(o.k==='star'){b.mag=6;b.onPower&&b.onPower('star')}else{b.onCoin&&b.onCoin(5);b.onPower&&b.onPower('pot')}}
+      if(o.k==='arch'&&o.x<0){o.done=true;b.onPower&&b.onPower('finish')}
       if(o.k==='cone'&&Math.abs(o.x)<1.7&&b.y<0.55){o.done=true;b.hitT=0.6;this.speed*=0.35;o.m.rotation.z=-1.2;o.m.position.y=0.2;b.onHit&&b.onHit()}
       if(o.k==='coin'&&Math.abs(o.x)<2.1&&Math.abs(o.y-(b.y+0.75))<0.75){o.done=true;o.m.visible=false;b.onCoin&&b.onCoin()}}
     b.objs=b.objs.filter(o=>{if(o.x<-14){this.scene.remove(o.m);return false}return true})}
 
   /* ---- bochtenrit van bovenaf: de wereld draait om de auto heen ---- */
-  startTrack(onCoin,onHit){this.stopBonus();this.setMode('track');
+  startTrack(onCoin,onHit,onPower){this.stopBonus();this.setMode('track');
     const step=1,N=700,pts=[],ang=[];let x=0,z=0,a=0,turn=0;
     for(let i=0;i<N;i++){if(i>30&&i%24===0)turn=(Math.random()<0.5?-1:1)*(0.012+Math.random()*0.03);if(i>30&&i%24===12&&Math.random()<0.4)turn=0;
       if(i<30)turn=0;a+=turn;pts.push([x,z]);ang.push(a);x+=Math.cos(a)*step;z+=Math.sin(a)*step}
@@ -1971,15 +2012,19 @@ class Garage{
     // munten en pionnen op de weg
     if(!this.coneGeo)this.startBonus(()=>{},()=>{}),this.stopBonus(),this.setMode('track');
     const objs=[];for(let i=40;i<N-20;i+=9+Math.floor(Math.random()*7)){const off=(Math.random()*2-1)*2.6;
-      if(Math.random()<0.3){const c=new THREE.Mesh(this.coneGeo,this.coneMat);c.castShadow=true;c.position.set(0,0.375,0);const w=new THREE.Group();w.add(c);objs.push({k:'cone',i,off,m:w})}
+      const rr=Math.random();if(rr<0.12){objs.push({k:'pad',i,off,m:mkPad()})}else if(rr<0.18){const w=mkStar();w.children[0].position.y=1.0;w.children[0].scale.setScalar(1.6);objs.push({k:'star',i,off,m:w})}else if(rr<0.21){const w=mkPot();w.scale.setScalar(1.6);w.children.forEach(c=>c.position.y+=0.5);objs.push({k:'pot',i,off,m:w})}
+      else if(Math.random()<0.3){const c=new THREE.Mesh(this.coneGeo,this.coneMat);c.castShadow=true;c.position.set(0,0.375,0);const w=new THREE.Group();w.add(c);objs.push({k:'cone',i,off,m:w})}
       else{const run=2+Math.floor(Math.random()*3);for(let r=0;r<run;r++){const m=new THREE.Mesh(this.coinGeo,this.coinMat);m.scale.setScalar(1.5);m.position.y=0.6;const w=new THREE.Group();w.add(m);objs.push({k:'coin',i:i+r*2,off,m:w})}}}
-    objs.forEach(o=>{const [px,pz]=pts[o.i],nx=-Math.sin(ang[o.i]),nz=Math.cos(ang[o.i]);o.m.position.set(px+nx*o.off,0,pz+nz*o.off);g.add(o.m)});
+    objs.forEach(o=>{const [px,pz]=pts[o.i],nx=-Math.sin(ang[o.i]),nz=Math.cos(ang[o.i]);o.m.position.set(px+nx*o.off,0,pz+nz*o.off);if(o.k==='pad')o.m.rotation.y=-ang[o.i];g.add(o.m)});
     if(!this.sun){this.sun=new THREE.DirectionalLight(0xfff4e0,2.6);this.sun.position.set(-6,14,6);this.sun.castShadow=true;this.sun.shadow.mapSize.set(1024,1024);const sc=this.sun.shadow.camera;sc.left=-14;sc.right=14;sc.top=14;sc.bottom=-14;this.scene.add(this.sun);this.scene.add(this.sun.target);this.hemi=new THREE.HemisphereLight(0xcfe8ff,0x3c6b2a,1.2);this.scene.add(this.hemi)}
     this.sun.visible=this.hemi.visible=true;this.scene.add(g);
-    this.trk={g,pts,ang,N,hw,s:6,off:0,steer:0,objs,onCoin,onHit,hitT:0};this.speed=0;this.key.visible=false}
+    this.trk={g,pts,ang,N,hw,s:6,off:0,steer:0,objs,onCoin,onHit,onPower,hitT:0,mag:0};this.speed=0;this.key.visible=false}
   stopTrack(){const k=this.trk;if(!k)return;this.scene.remove(k.g);k.g.traverse(m=>{if(m.geometry&&m.geometry!==this.coneGeo&&m.geometry!==this.coinGeo)m.geometry.dispose()});this.trk=null;
     if(this.sun)this.sun.visible=this.hemi.visible=false;this.key.visible=true;if(this.car){this.car.position.set(0,0,0);this.car.rotation.set(0,0,0)}}
   steer(v){if(this.trk)this.trk.steer=v}
+  finishLine(){const b=this.bonus,k=this.trk;
+    if(b){const m=mkArch(3.4);m.rotation.y=Math.PI/2;m.position.set(16,0,-1.6);m.scale.y=0.8;this.scene.add(m);b.objs.push({m,k:'arch',x:16})}
+    else if(k){const i=Math.min(k.N-3,Math.floor(k.s+this.speed*2.2));const m=mkArch(k.hw*2+0.6);const [px,pz]=k.pts[i];m.position.set(px,0,pz);m.rotation.y=-k.ang[i];k.g.add(m);k.objs.push({k:'arch',i,off:0,m})}}
   stepTrack(dt,t){const k=this.trk,car=this.car;const on=Math.abs(k.off)<k.hw-0.6;
     const target=(on?13:6)*(k.hitT>0?0.4:1)+this.boost*6;this.speed+=(target-this.speed)*Math.min(1,dt*1.5);this.boost=Math.max(0,this.boost-dt*0.9);
     k.off=Math.max(-k.hw-3,Math.min(k.hw+3,k.off+k.steer*dt*6.5));k.s=Math.min(k.N-2,k.s+this.speed*dt);k.hitT=Math.max(0,k.hitT-dt);
@@ -1988,7 +2033,11 @@ class Garage{
     k.g.rotation.y=a;k.g.position.set(-(wx*c+wz*sn),0,-(-wx*sn+wz*c));
     if(car){car.rotation.y=-k.steer*0.32;car.position.y=on?0:Math.abs(Math.sin(t*22))*0.03;car.rotation.z=Math.sin(t*30)*k.hitT*0.08;
       car.userData.wheels.forEach(w=>{w.userData.spin.rotation.z-=this.speed*dt/(WR*w.scale.x)*(w.rotation.y?-1:1)})}
-    for(const o of k.objs){if(o.k==='coin'&&!o.done)o.m.children[0].rotation.y+=dt*4;if(o.done)continue;const ds=o.i-k.s,dz=o.off-k.off;
+    k.mag=Math.max(0,k.mag-dt);
+    for(const o of k.objs){if(o.k==='coin'&&!o.done)o.m.children[0].rotation.y+=dt*4;if(o.m.userData.spin)o.m.userData.spin.rotation.y+=dt*3;if(o.done)continue;const ds=o.i-k.s,dz=o.off-k.off;
+      if(o.k==='coin'&&k.mag>0&&ds>-1&&ds<14){o.off+=(k.off-o.off)*Math.min(1,dt*4);const [px,pz]=k.pts[o.i],nx=-Math.sin(k.ang[o.i]),nz=Math.cos(k.ang[o.i]);o.m.position.set(px+nx*o.off,0,pz+nz*o.off)}
+      if(o.k==='arch'){if(ds<0){o.done=true;k.onPower&&k.onPower('finish')}continue}
+      if((o.k==='pad'||o.k==='star'||o.k==='pot')&&Math.abs(ds)<1.9&&Math.abs(dz)<1.5){o.done=true;if(o.k==='pad'){this.boost=1.4;k.onPower&&k.onPower('boost')}else{o.m.visible=false;if(o.k==='star'){k.mag=6;k.onPower&&k.onPower('star')}else{k.onCoin&&k.onCoin(5);k.onPower&&k.onPower('pot')}}continue}
       if(Math.abs(ds)<1.9&&Math.abs(dz)<(o.k==='coin'?1.3:1.1)){o.done=true;if(o.k==='coin'){o.m.visible=false;k.onCoin&&k.onCoin()}else{o.m.children[0].rotation.z=-1.3;o.m.children[0].position.y=0.2;k.hitT=0.8;k.onHit&&k.onHit()}}}}
   setDecor(list,name){const key=JSON.stringify([list||[],name||'']);if(key===this.decorKey)return;this.decorKey=key;
     this.wall.remove(this.decor);this.decor.traverse(m=>{if(m.geometry)m.geometry.dispose()});this.decor=buildDecor(list,name);this.wall.add(this.decor)}
