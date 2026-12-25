@@ -1799,24 +1799,24 @@ class Garage{
     this.bonus={y:0,vy:0,jumps:0,objs:[],next:1.2,onCoin,onHit,hitT:0};this.speed=8;}
   stopBonus(){const b=this.bonus;if(!b)return;b.objs.forEach(o=>this.scene.remove(o.m));this.bonus=null;if(this.car){this.car.position.y=0;this.car.rotation.z=0}}
   jump(){const b=this.bonus;if(!b)return false;
-    if(b.y<=0.001){b.vy=7.2;b.jumps=1;return true}
-    if(this.stage>=11&&b.jumps<2){b.vy=7.6;b.jumps=2;this.boost=1;return true}return false}
+    if(b.y<=0.35&&b.vy<=0){b.vy=8.4;b.jumps=1;return true}if(b.y>0&&b.vy<0&&b.jumps>=1&&b.y<1.1){b.buf=0.25}
+    if(this.stage>=11&&b.jumps<2){b.vy=8;b.jumps=2;this.boost=1;return true}return false}
   spawn(){const b=this.bonus;const r=Math.random();
     if(r<0.45){const n=1+(Math.random()<0.35?1:0);for(let i=0;i<n;i++){const g=new THREE.Group();const c=new THREE.Mesh(this.coneGeo,this.coneMat);c.position.y=0.375;c.castShadow=true;g.add(c);
         const band=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.19,0.1,24),this.bandMat);band.position.y=0.45;g.add(band);
         const base=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.05,0.62),this.coneMat);base.position.y=0.025;g.add(base);
-        g.position.set(16+i*0.75,0,0.3);this.scene.add(g);b.objs.push({m:g,k:'cone',x:16+i*0.75})}}
+        g.position.set(16+i*0.7,0,0.3);this.scene.add(g);b.objs.push({m:g,k:'cone',x:16+i*0.7})}}
     else{const n=3+Math.floor(Math.random()*2),high=Math.random()<0.5;for(let i=0;i<n;i++){const m=new THREE.Mesh(this.coinGeo,this.coinMat);m.rotation.x=Math.PI/2;
         const a=i/(n-1);const y=high?0.9+Math.sin(a*Math.PI)*(this.stage>=11?2.6:1.6):0.75;m.position.set(16+i*0.9,y,0.2);this.scene.add(m);b.objs.push({m,k:'coin',x:16+i*0.9,y})}}
     b.next=1.1+Math.random()*1.2}
   stepBonus(dt,t){const b=this.bonus,car=this.car;
     b.next-=dt;if(b.next<=0)this.spawn();
-    b.vy-=20*dt;b.y=Math.max(0,b.y+b.vy*dt);if(b.y===0){b.vy=0;b.jumps=0}
+    b.vy-=17*dt;b.y=Math.max(0,b.y+b.vy*dt);if(b.y===0){b.vy=0;b.jumps=0;if(b.buf>0){b.buf=0;b.vy=8.4;b.jumps=1}}b.buf=Math.max(0,(b.buf||0)-dt);
     if(car){car.position.y=b.y;car.rotation.z=b.y>0?Math.max(-0.15,Math.min(0.15,b.vy*0.02)):Math.sin(t*30)*b.hitT*0.05}
     b.hitT=Math.max(0,b.hitT-dt);
     for(const o of b.objs){o.x-=this.speed*dt;o.m.position.x=o.x;if(o.k==='coin')o.m.rotation.z+=dt*5;
       if(o.done)continue;
-      if(o.k==='cone'&&Math.abs(o.x)<2.05&&b.y<0.6){o.done=true;b.hitT=0.6;this.speed*=0.35;o.m.rotation.z=-1.2;o.m.position.y=0.2;b.onHit&&b.onHit()}
+      if(o.k==='cone'&&Math.abs(o.x)<1.7&&b.y<0.55){o.done=true;b.hitT=0.6;this.speed*=0.35;o.m.rotation.z=-1.2;o.m.position.y=0.2;b.onHit&&b.onHit()}
       if(o.k==='coin'&&Math.abs(o.x)<2.1&&Math.abs(o.y-(b.y+0.75))<0.75){o.done=true;o.m.visible=false;b.onCoin&&b.onCoin()}}
     b.objs=b.objs.filter(o=>{if(o.x<-14){this.scene.remove(o.m);return false}return true})}
   setDecor(list,name){const key=JSON.stringify([list||[],name||'']);if(key===this.decorKey)return;this.decorKey=key;
