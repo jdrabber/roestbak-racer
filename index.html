@@ -259,7 +259,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
       <h3>Voorlezen</h3><p>Met de luidspreker-knop bovenaan (per speler) leest een Nederlandse stem de opdrachten, complimenten en hulp voor. Op de iPad gebruikt hij de Nederlandse stem van het apparaat. Tijdens het voorlezen luistert de microfoon even niet.</p>
       <h3>Speler</h3>
       <p class="row"><label for="nm">Naam van deze speler:</label> <input type="text" id="nm" maxlength="20" autocomplete="off"></p>
-      <p class="row"><label for="privCode">Eigen stuk (code):</label> <input type="text" id="privCode" autocomplete="off" placeholder="plak hier de code"> <button class="ghost" id="privGo">Toevoegen</button> <span class="muted" id="privMsg"></span></p>
+      <p class="row"><label for="privCode">Eigen stuk (wachtwoord):</label> <input type="text" id="privCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="typ het wachtwoord"> <button class="ghost" id="privGo">Toevoegen</button> <span class="muted" id="privMsg"></span></p>
       <h3>Notennamen</h3>
       <p><select id="names" aria-label="Notennamen">
         <option value="B">C D E F G A B (Nederland)</option>
@@ -517,7 +517,12 @@ function addPriv(d){const pre='p-'+d.id+'-',nw=privLevels(d);nw.forEach(L=>{cons
 function privImport(str){try{const js=decodeURIComponent(escape(atob(str.replace(/-/g,'+').replace(/_/g,'/'))));const d=JSON.parse(js);
     if(!d||!d.id||!Array.isArray(d.r)||!Array.isArray(d.l))return null;S.priv=S.priv||{};S.priv[d.id]=d;
     while(S.players.length<(d.p||5))S.players.push(freshP('Speler '+(S.players.length+1)));S.cur=(d.p||5)-1;addPriv(d);S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return d}catch(e){return null}}
+const PRIV_ENC=['C4aMzpKW6pjS2Vala48S7w==.6++usSiuOGa0nDE5.ssyKrCsvPkLVdqJBUG9OjvWVLqt4sM6YmxCfmrVqtx57AzrC1b9UvXRbigGySJ5CkPgPsa7YpkMm4sGjZO/GskamOsNK+LqEVsykJUeQa562wsEpNNaykciqhZLNnoApzqZJV6r0hPQw/6R24ti0n7EtDTKS3K2uiMR0vQ+NpiTpBlowTVbtxwd/6kJutsCrssjVvRYC0X+yDD1Z5f8PH9EECmpLa9F6KQpbK61hDeJ9bH2PFc7Qev7wo135vtDUDrc5kH2ymXYnBSY0uRNTUsC6p7Ft+rJDOcA5niFL0L9xR+eFfK8c3CfnD7qtZ9cLsSxrxUzAKtsI08JiullWFZt4PbkViV/gNHbASJoeY4PKBtYBG1G2FpP234dJo/KNnFfc8LJUXTm5OxqwyHNKcv4z8H77QTNBpAyJWoGqza+atM9LK7PMZaG2DYGeGEZf0XkSGWJzgTSib8ka9FZl9/j67muRSByHCS5di9oEjglg0Gn+z/tTbIXIU1ytWG4pl2kt8kBHjevNNyRmSLnVUuVvrXeViYJb6g6xfyhYsnSE2sWRUaBw7iKT/PWfVaDxJBI8zsd3pMvmqXkiq82HjALscjAs1nU79n/LL3SiNbFOPvt/wXPD8eAOXBX+aEdvzg7Cw+XRpQEu1/+dmHAOzhiodhlimhLeH+iC8nFLl3ndT8aPaQeC8nK7aDKKQuo7Y0jqrxn6Ebj4UIymy5Q7jTvahBRgA/2gK7hYMHL0oKCosfjjAFYDqAYpd3tft5foNxC+Ob23UAEjJxZJpZSCLUkMg+6nE5no6BGiSH+5SsVwlC7HOvv5OThlsZpurtfvNlX94aX3TGs4fBgW6Cqjv9YDNyD8fPQyx75vi/pMkc9cNLtoE/LiP4RAFWR6rQ/tqPYsXWEc5C09aFdpqPPHHQ1Rr05epjGAEbaaqcaH6f1pzad0QVTqItIxOtSFWd13x5oSWEC3YEEviZMAoQDdiKBx//iwWepB5aVGWOlm+0XdldItD+OMIpfVMuc8VSu8FvjEYchJEoQH2BDlkZpZPcvLqNsuQ2QMBVSqmBCaLCF96osy/vX5i7Sf5RGCSS2n1oGF3k/a3KLLVkRyOytnZbf+hq0YdUT4nwifWJhUK/eTwhFycZ470YZiB0wWoIYgAyE/ftd/S0DzURQA7Gu7gC+baCTn1XErh7/QVyCTEWuATQ5VSVYHF1NTTQY8mMPm/0q/Dhba4dG6SrHkF7ux/s9503RyyFSA4HMlhSWxToaUpV+Ge+5Rpzqb69UA+nXtxZojJE4dCaeBpoMC4+Gh+Zr16MI+8rm0EhbSYgmddwzNJlMMDy7uWizQPv4y8B9HUpho/4chAj9DCK/9XerTuBgp75PvnuvBlE9wm0HEPbVm1Qqx5Whx3lgsxKf6cW4MWPK1TIo5EGx+Gn4D5eTIQetdxGw='];
 Object.values(S.priv||{}).forEach(addPriv);
+async function privUnlock(word){word=(word||'').trim().toLowerCase();if(!word||!(window.crypto&&crypto.subtle))return null;const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  for(const bl of PRIV_ENC){try{const [s,iv,ct]=bl.split('.').map(b64);const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(word),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);const js=new TextDecoder().decode(pt);return privImport(btoa(unescape(encodeURIComponent(js))))}catch(e){}}return null}
 let privMsg='';
 if(/^#lied=/.test(location.hash)){const d=privImport(location.hash.slice(6));if(d){privMsg='🎵 '+d.t+' staat klaar!';
   // zodat 'Zet op beginscherm' het stuk ook meeneemt: start-adres met de link erin
@@ -1162,8 +1167,8 @@ $('qKb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]')
   if(QZ.type!=='find'){tone(m);return}
   const ok=m===QZ.cur.m||nm(m)===nm(QZ.cur.m);if(!ok){tone(m);k.classList.add('x');setTimeout(()=>k.classList.remove('x'),450)}else k.classList.add('ok');quizAnswer(ok,nm(m),null)});
 
-$('privGo').addEventListener('click',()=>{let v=$('privCode').value.trim();const i=v.indexOf('#lied=');if(i>=0)v=v.slice(i+6);const d=privImport(v);
-  $('privMsg').textContent=d?'🎵 '+d.t+' staat klaar bij speler '+(d.p||5)+'.':'Die code werkt niet.';if(d){$('privCode').value='';renderHome()}});
+$('privGo').addEventListener('click',async()=>{let v=$('privCode').value.trim();const i=v.indexOf('#lied=');if(i>=0)v=v.slice(i+6);const d=v.length>40?privImport(v):await privUnlock(v);
+  $('privMsg').textContent=d?'🎵 '+d.t+' staat klaar bij speler '+(d.p||5)+'.':'Dat wachtwoord klopt niet.';if(d){$('privCode').value='';renderHome()}});
 if(privMsg)setTimeout(()=>streakPop(privMsg),1200);
 }
 </script>
