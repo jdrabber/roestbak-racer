@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0b0c10">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" id="mani" href="manifest.webmanifest">
 <title>Roestbak Racer</title>
 <meta name="claude:search" content="Een racegame om noten lezen op de piano te leren, in het Nederlands. Je ziet een noot op de notenbalk en speelt hem op je echte piano; de iPad of laptop luistert via de microfoon, of je gebruikt een MIDI-keyboard of schermtoetsen. Elke gehaalde stap knapt een 3D-auto verder op, van roestig wrak tot raceauto met raketmotoren en lichtgevende velgen. Lijkt op Note Rush en Flashnote Derby, gecombineerd met een garage-spel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -259,6 +259,7 @@ summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:
       <h3>Voorlezen</h3><p>Met de luidspreker-knop bovenaan (per speler) leest een Nederlandse stem de opdrachten, complimenten en hulp voor. Op de iPad gebruikt hij de Nederlandse stem van het apparaat. Tijdens het voorlezen luistert de microfoon even niet.</p>
       <h3>Speler</h3>
       <p class="row"><label for="nm">Naam van deze speler:</label> <input type="text" id="nm" maxlength="20" autocomplete="off"></p>
+      <p class="row"><label for="privCode">Eigen stuk (code):</label> <input type="text" id="privCode" autocomplete="off" placeholder="plak hier de code"> <button class="ghost" id="privGo">Toevoegen</button> <span class="muted" id="privMsg"></span></p>
       <h3>Notennamen</h3>
       <p><select id="names" aria-label="Notennamen">
         <option value="B">C D E F G A B (Nederland)</option>
@@ -490,13 +491,38 @@ const NSTEP=STEPS.length;
 
 /* ---------- opslag ---------- */
 const freshP=name=>({name,lv:{},coins:0,owned:[],car:{},hit:{},miss:{},notes:0,first:0,seen:0,voice:true});
-const fresh=()=>({players:[freshP('Speler 1'),freshP('Speler 2'),freshP('Speler 3'),freshP('Speler 4')],cur:0,input:'mic',
+const fresh=()=>({players:[freshP('Speler 1'),freshP('Speler 2'),freshP('Speler 3'),freshP('Speler 4'),freshP('Speler 5')],cur:0,input:'mic',
   set:{names:'B',micOct:false,sens:3,custom:['t:C4','t:D4','t:E4','t:F4','t:G4']},updated:0});
 let S=fresh();
 function load(o){const f=fresh();const r=Object.assign(f,o);r.set=Object.assign(fresh().set,o.set||{});
   r.players=(o.players&&o.players.length?o.players:f.players).map(p=>Object.assign(freshP(p.name||'Speler'),p));
-  while(r.players.length<4)r.players.push(freshP('Speler '+(r.players.length+1)));return r}
+  while(r.players.length<5)r.players.push(freshP('Speler '+(r.players.length+1)));return r}
 try{const raw=localStorage.getItem(KEY);if(raw)S=load(JSON.parse(raw))}catch(e){}
+/* ---------- eigen stukken: komen privé binnen via een link (#lied=...) of een code, en staan alleen op dit apparaat ---------- */
+function privNotes(d,hand){const out=[];
+  if(hand!=='l')d.r.forEach((bar,bi)=>{let t=bi*3;bar.forEach(([s,du,f])=>{if(s)out.push({m:midiOf(s),c:'t',t,d:du,f,bar:bi,h:'r'});t+=du})});
+  if(hand!=='r')d.l.forEach((str,bi)=>{let t=bi*3;str.split('|').forEach(it=>{const [ns,du,fs]=it.split(':');const ns2=ns.match(/[A-G][#b]?\d/g)||[];const dd=+du||1;
+    const fg=fs?fs.split('').map(Number):ns2.length===1?[5]:ns2.length===2?[3,1]:[5,3,1];ns2.forEach((s,k)=>out.push({m:midiOf(s),c:'b',t,d:dd,f:fg[k],bar:bi,h:'l'}));t+=dd})});
+  out.sort((a,b)=>a.t-b.t||(a.h===b.h?a.m-b.m:a.h==='l'?-1:1));return out}
+function privLevels(d){return [['l','links','Eerst de linkerhand'],['r','rechts','Dan de melodie'],['both','samen','Twee handen tegelijk']].map(([hand,lab,sub])=>{
+  const fn=privNotes(d,hand);const lines=[];const nb=Math.max(d.r.length,d.l.length);
+  for(let bb=0;bb<nb;bb+=4){const a=fn.findIndex(n=>n.bar>=bb),e=fn.findIndex(n=>n.bar>=bb+4);if(a>=0&&a!==(e<0?fn.length:e))lines.push([a,e<0?fn.length:e])}
+  const ms=[...new Set(fn.map(n=>n.c+n.m))].map(k=>({c:k[0],m:+k.slice(1)})).sort((x,y)=>x.m-y.m);
+  const chords=fn.some((n,k)=>k&&n.t===fn[k-1].t&&n.h===fn[k-1].h);
+  const L={id:'p-'+d.id+'-'+hand,t:'🎵 '+d.t+' · '+lab,d:sub,priv:true,notes:ms,flowNotes:fn,lines,chords};
+  if(hand==='both')L.both=true;else{const seq=[],fseq=[],dur=[];fn.forEach(n=>{const last=seq[seq.length-1];if(last&&last.t===n.t){last.ms.push(n.m);fseq[fseq.length-1][n.m]=n.f}else{seq.push({t:n.t,c:n.c,ms:[n.m]});const o={};o[n.m]=n.f;fseq.push(o)}});
+    seq.forEach((q,k)=>dur.push(k<seq.length-1?seq[k+1].t-q.t:2));L.song=seq.map(q=>({m:q.ms[0],c:q.c,ms:q.ms}));L.dur=dur;L.fseq=fseq}
+  return L})}
+function addPriv(d){if(LV.some(l=>l.id==='p-'+d.id+'-l'))return;LV.push(...privLevels(d))}
+function privImport(str){try{const js=decodeURIComponent(escape(atob(str.replace(/-/g,'+').replace(/_/g,'/'))));const d=JSON.parse(js);
+    if(!d||!d.id||!Array.isArray(d.r)||!Array.isArray(d.l))return null;S.priv=S.priv||{};S.priv[d.id]=d;
+    while(S.players.length<(d.p||5))S.players.push(freshP('Speler '+(S.players.length+1)));S.cur=(d.p||5)-1;addPriv(d);S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return d}catch(e){return null}}
+Object.values(S.priv||{}).forEach(addPriv);
+let privMsg='';
+if(/^#lied=/.test(location.hash)){const d=privImport(location.hash.slice(6));if(d){privMsg='🎵 '+d.t+' staat klaar!';
+  // zodat 'Zet op beginscherm' het stuk ook meeneemt: start-adres met de link erin
+  try{const man={name:'Roestbak Racer',short_name:'Roestbak',display:'standalone',background_color:'#0b0d12',theme_color:'#0b0d12',start_url:location.href,icons:[{src:new URL('icon-192.png',location.href).href,sizes:'192x192',type:'image/png'},{src:new URL('icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]};
+    document.getElementById('mani').href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man))}catch(e){}}}
 let db=null,saving=false,pending=false;
 function save(){S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushDb()}
 async function pushDb(){if(!db)return;if(saving){pending=true;return}saving=true;
@@ -515,7 +541,7 @@ async function pushDb(){if(!db)return;if(saving){pending=true;return}saving=true
 
 const P=()=>S.players[S.cur];
 const isAdult=()=>S.cur>=2;
-const visLv=()=>{const x=[],a=[],k=[];LV.forEach((l,i)=>(l.xmas?x:l.adult?a:k).push(i));return S.cur===3?x.concat(a,k):S.cur===2?a.concat(x,k):k};
+const visLv=()=>{const x=[],a=[],k=[],pv=[];LV.forEach((l,i)=>(l.priv?pv:l.xmas?x:l.adult?a:k).push(i));return S.cur===4?pv.concat(k):S.cur===3?x.concat(a,k):S.cur===2?a.concat(x,k):k};
 const stg=i=>(P().lv[LV[i].id]||{}).st||0;
 const lvd=i=>{const id=LV[i].id;return P().lv[id]||(P().lv[id]={st:0,best:null})};
 const stars=()=>visLv().reduce((a,i)=>a+stg(i),0);
@@ -665,7 +691,7 @@ function staffSVG(q,o){o=o||{};const bd=q.c==='t'?30:18,td=bd+8;
     else h+='<line x1="'+(x-8.4)+'" x2="'+(x-8.4)+'" y1="'+(yy+2)+'" y2="'+(yy+46)+'" stroke="'+col+'" stroke-width="2"/>';
     if(lab)h+='<text x="'+x+'" y="168" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="'+col+'">'+esc(lab)+'</text>';
     return h};
-  const xs=q.ms.length>1?[132,214]:o.next?[112]:[176];
+  const xs=q.ms.length>2?[112,176,240]:q.ms.length>1?[132,214]:o.next?[112]:[176];
   const fy=q.c==='t'?24:140;const fnum=(m,x,col,big)=>o.fing&&o.fing(m)?'<text x="'+x+'" y="'+fy+'" text-anchor="middle" font-family="Russo One,sans-serif" font-size="'+(big?24:17)+'" fill="'+col+'">'+o.fing(m)+'</text>':'';
   if(o.next)o.next.forEach((m,i)=>{s+=head(m,170+i*46,'#a3a8b5','')+fnum(m,170+i*46,'#a3a8b5',false)});
   if(o.fing&&q.ms.length===1)s+=fnum(q.ms[0],o.next?112:176,'#d9480f',true);
@@ -822,13 +848,13 @@ function makePair(notes,prev){const set=new Set(notes.map(n=>n.m));let tries=0;
   return {c:notes[0].c,ms:[notes[0].m,notes[Math.min(1,notes.length-1)].m]}}
 function startRound(o){if(o.flow)return startFlow(o);stopRound();['helpbtn','listen','sayAgain'].forEach(id=>$(id).hidden=false);const lv=o.mix?null:LV[o.lv];const notes=o.mix?mixNotes():lvNotes(o.lv);
   const len=o.mix?15:10;const seq=[];
-  if(lv&&lv.song){lv.song.forEach(n=>seq.push({c:n.c,ms:[n.m]}))}
+  if(lv&&lv.song){lv.song.forEach(n=>seq.push({c:n.c,ms:n.ms?n.ms.slice():[n.m]}))}
   else if(lv&&lv.pair){while(seq.length<len)seq.push(makePair(notes,seq.length?{m:seq[seq.length-1].ms[0],c:notes[0].c}:null))}
   else{if(!o.mix&&o.step===0)notes.slice().sort((a,b)=>a.m-b.m||(a.c<b.c?-1:1)).forEach(n=>{if(seq.length<len)seq.push({c:n.c,ms:[n.m]})});
     while(seq.length<len){const n=weighted(notes,seq.length?{m:seq[seq.length-1].ms[0],c:seq[seq.length-1].c}:null);seq.push({c:n.c,ms:[n.m]})}}
   let st=o.mix?{name:false,kb:'none',need:0}:STEPS[o.step];
   if(lv&&lv.song)st=Object.assign({},st,{need:st.need?Math.ceil(st.need*seq.length/10):0,say:o.step===0?'De honingbij! Kijk naar de noot en speel hem op de piano.':st.say});
-  R={fing:lv&&lv.fseq?(m=>{for(let k=R.i;k<Math.min(R.seq.length,R.i+4);k++)if(R.seq[k].ms[0]===m)return lv.fseq[k];return null}):lv&&lv.fing?(m=>lv.fing[LETTER(m)]):null,song:!!(lv&&lv.song),o,st,seq,i:0,sub:0,first:0,res:[],tries:0,hinted:false,coins:0,t0:0};
+  R={fing:lv&&lv.fseq?(m=>{for(let k=R.i;k<Math.min(R.seq.length,R.i+4);k++)if(R.seq[k].ms.includes(m)){const f=lv.fseq[k];return f&&typeof f==='object'?f[m]:f}return null}):lv&&lv.fing?(m=>lv.fing[LETTER(m)]):null,song:!!(lv&&lv.song),o,st,seq,i:0,sub:0,first:0,res:[],tries:0,hinted:false,coins:0,t0:0};
   buildKb(notes);R.kbShow=st.kb==='hl'||S.input==='screen';$('kb').hidden=!R.kbShow;R.streak=0;
   $('timer').hidden=!st.race;$('timer').textContent='0.0s';
   if(S.input==='mic'&&!mic)startMic();if(S.input==='midi'&&!midiOk)startMidi();
@@ -850,7 +876,7 @@ function flyCoin(n){const t=document.querySelector('#v-play .cn');const s=$('sta
   const d=document.createElement('div');d.className='fly';d.textContent='+'+n+' 🪙';d.style.left=(s.left+s.width/2)+'px';d.style.top=(s.top+s.height/3)+'px';
   d.style.setProperty('--dx',(e.left-(s.left+s.width/2))+'px');d.style.setProperty('--dy',(e.top-(s.top+s.height/3))+'px');document.body.appendChild(d);
   setTimeout(()=>{d.remove();t.parentNode.classList.remove('bump');void t.parentNode.offsetWidth;t.parentNode.classList.add('bump')},950)}
-function showQ(quiet){R.tries=0;R.hinted=false;R.hes=false;clearTimeout(R.hesT);R.hesT=setTimeout(()=>{if(R&&R.wait&&view==='play'&&R.fing&&R.fing(cur().ms[R.sub])&&!fingShow(cur().ms[R.sub],false)){R.hes=true;drawQ()}},4500);R.wait=true;R.sub=0;R.qT=performance.now();$('fb').textContent=cur().ms.length>1?'2 noten ➡':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
+function showQ(quiet){R.tries=0;R.hinted=false;R.hes=false;clearTimeout(R.hesT);R.hesT=setTimeout(()=>{if(R&&R.wait&&view==='play'&&R.fing&&R.fing(cur().ms[R.sub])&&!fingShow(cur().ms[R.sub],false)){R.hes=true;drawQ()}},4500);R.wait=true;R.sub=0;R.qT=performance.now();$('fb').textContent=cur().ms.length>1?cur().ms.length+' noten ➡':'';$('help').hidden=true;kbClear();$('kb').hidden=!R.kbShow;if(!quiet)sayQ();
   drawQ();ladder();$('prog').textContent=(R.o.mix?'Vrij rijden':(visLv().indexOf(R.o.lv)+1)+'. '+LV[R.o.lv].t+' · '+R.st.n)+' · '+(R.i+1)+' van '+R.seq.length;
   if(R.st.kb==='hl')kbMark(cur().ms[0],'hl')}
 function sayQ(){if(!R)return;const q=cur();if(R.st.name)say(q.ms.length>1?'Speel '+q.ms.map(spk).join(', en dan ')+'.':'Speel de '+spk(q.ms[0])+(fingShow(q.ms[0],true)?', met vinger '+R.fing(q.ms[0])+'.':'.'));else if(R.i===0)say(q.ms.length>1?'Welke twee noten zijn dit?':'Welke noot is dit?')}
@@ -1016,7 +1042,7 @@ function startFlow(o){stopRound();const l=LV[o.lv];
   const [a,b]=o.part==='all'?[0,src.length]:l.lines[+o.part];const t0=src[a].t;
   const notes=src.slice(a,b).map(n=>Object.assign({},n,{t:n.t-t0,hit:false}));const t=Math.max(...notes.map(n=>n.t+n.d));
   const beat=flowTempo==='snail'?1400:flowTempo==='slow'?1000:720;
-  R={flow:true,o,l,notes,total:t,beat,i:-1,hits:0,coins:0,st:{name:false,kb:'none',need:0,n:'Doorspelen'},seq:notes.map(n=>({c:n.c,ms:[n.m]})),res:[],both:!!l.both,fing:l.fing?(m=>l.fing[LETTER(m)]):null,stars0:stars()};
+  R={flow:true,o,l,notes,total:t,beat,i:-1,hits:0,coins:0,st:{name:false,kb:'none',need:0,n:'Doorspelen'},seq:notes.map(n=>({c:n.c,ms:[n.m]})),res:[],both:!!(l.both||l.chords),fing:l.fing?(m=>l.fing[LETTER(m)]):null,stars0:stars()};
   buildKb(l.notes);R.kbShow=S.input==='screen';$('kb').hidden=!R.kbShow;$('timer').hidden=true;$('help').hidden=true;$('fb').textContent='';['helpbtn','listen','sayAgain'].forEach(id=>$(id).hidden=true);
   if(S.input==='mic'&&!mic)startMic();if(S.input==='midi'&&!midiOk)startMidi();
   ac();show('play');hearUI();place3d('roadHost','road');
@@ -1135,6 +1161,10 @@ $('qOpts').addEventListener('click',e=>{const bt=e.target.closest('[data-a]');if
 $('qKb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k||!QZ)return;e.preventDefault();const m=+k.dataset.m;
   if(QZ.type!=='find'){tone(m);return}
   const ok=m===QZ.cur.m||nm(m)===nm(QZ.cur.m);if(!ok){tone(m);k.classList.add('x');setTimeout(()=>k.classList.remove('x'),450)}else k.classList.add('ok');quizAnswer(ok,nm(m),null)});
+
+$('privGo').addEventListener('click',()=>{let v=$('privCode').value.trim();const i=v.indexOf('#lied=');if(i>=0)v=v.slice(i+6);const d=privImport(v);
+  $('privMsg').textContent=d?'🎵 '+d.t+' staat klaar bij speler '+(d.p||5)+'.':'Die code werkt niet.';if(d){$('privCode').value='';renderHome()}});
+if(privMsg)setTimeout(()=>streakPop(privMsg),1200);
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
