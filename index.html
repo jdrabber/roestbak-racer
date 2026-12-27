@@ -513,7 +513,7 @@ function privLevels(d){return [['l','links','Eerst de linkerhand'],['r','rechts'
   if(hand==='both')L.both=true;else{const seq=[],fseq=[],dur=[];fn.forEach(n=>{const last=seq[seq.length-1];if(last&&last.t===n.t){last.ms.push(n.m);fseq[fseq.length-1][n.m]=n.f}else{seq.push({t:n.t,c:n.c,ms:[n.m]});const o={};o[n.m]=n.f;fseq.push(o)}});
     seq.forEach((q,k)=>dur.push(k<seq.length-1?seq[k+1].t-q.t:2));L.song=seq.map(q=>({m:q.ms[0],c:q.c,ms:q.ms}));L.dur=dur;L.fseq=fseq}
   return L})}
-function addPriv(d){if(LV.some(l=>l.id==='p-'+d.id+'-l'))return;LV.push(...privLevels(d))}
+function addPriv(d){const pre='p-'+d.id+'-',nw=privLevels(d);nw.forEach(L=>{const i=LV.findIndex(l=>l.id===L.id);if(i>=0)LV[i]=L;else LV.push(L)})}
 function privImport(str){try{const js=decodeURIComponent(escape(atob(str.replace(/-/g,'+').replace(/_/g,'/'))));const d=JSON.parse(js);
     if(!d||!d.id||!Array.isArray(d.r)||!Array.isArray(d.l))return null;S.priv=S.priv||{};S.priv[d.id]=d;
     while(S.players.length<(d.p||5))S.players.push(freshP('Speler '+(S.players.length+1)));S.cur=(d.p||5)-1;addPriv(d);S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return d}catch(e){return null}}
