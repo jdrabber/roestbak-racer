@@ -68,7 +68,7 @@ p{margin:0 0 10px}
 .light{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 14px 4px 6px;background:#000;border:2px solid #333;font-weight:900;font-size:18px}
 .light i{width:26px;height:26px;border-radius:50%;background:#ef4444;box-shadow:0 0 12px #ef4444;transition:background .12s,box-shadow .12s}
 .light.go i{background:#22c55e;box-shadow:0 0 16px #22c55e}.light.go b{color:#4ade80}.light b{color:#fca5a5}
-.hear{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:2px 12px;background:#ffffff12;font-weight:800}
+.hear{background-image:linear-gradient(90deg,#22c55e55 var(--lv,0%),transparent var(--lv,0%));display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:2px 12px;background-color:#ffffff12;font-weight:800}
 .hear i{width:12px;height:12px;border-radius:50%;background:#556}
 .hear.on i{background:var(--grn);box-shadow:0 0 8px var(--grn)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
@@ -813,32 +813,44 @@ async function startMic(){if(mic)return;
   try{const c=ac();
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(c.state==='suspended')await c.resume();
-    const src=c.createMediaStreamSource(st);const an=c.createAnalyser();an.fftSize=2048;src.connect(an);
-    mic={st,an,buf:new Float32Array(2048),armed:true,cand:null,cnt:0,floor:1,last:null,timer:setInterval(micTick,40)};
+    const src=c.createMediaStreamSource(st);const an=c.createAnalyser();an.fftSize=4096;src.connect(an);
+    mic={st,src,an,buf:new Float32Array(4096),armed:true,rise:false,cand:null,cnt:0,floor:1,last:null,nf:0.0005,tk:0,lastT:-99,timer:setInterval(micTick,40)};
+    st.getAudioTracks().forEach(t=>{t.onended=()=>micRevive();t.onunmute=()=>{if(AC&&AC.state!=='running')AC.resume()}});
     micOk=true;inMsg='🎤 Ik luister! Speel een noot.';inputUI();hearUI();
   }catch(e){inMsg=e&&e.name==='NotAllowedError'?'De microfoon mag niet. Geef toestemming (op de iPad: Instellingen, Safari, Microfoon), of: '+NOFRAME:NOFRAME;inputUI()}}
+let lvlT=0;function lvlUI(){const t=performance.now();if(t-lvlT<120)return;lvlT=t;const e=$('hear');if(e)e.style.setProperty('--lv',Math.round((mic&&mic.lvl||0)*100)+'%')}
+// na vergrendelen of wisselen van app: geluid weer aanzetten, en de microfoon opnieuw openen als iOS hem heeft gestopt
+async function micRevive(){if(S.input!=='mic')return;if(AC&&AC.state!=='running'){try{await AC.resume()}catch(e){}}
+  const dead=mic&&mic.st.getAudioTracks().some(t=>t.readyState==='ended');if(dead||(mic&&AC&&AC.state!=='running')){stopMic();startMic()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(micRevive,300)});
+window.addEventListener('pageshow',()=>setTimeout(micRevive,300));
+document.addEventListener('pointerdown',()=>{if(mic&&AC&&AC.state!=='running')AC.resume()},true);
 function stopMic(){if(!mic)return;clearInterval(mic.timer);mic.st.getTracks().forEach(t=>t.stop());mic=null;micOk=false}
-function yin(b,sr){const W=1024,tmin=Math.floor(sr/1300),tmax=Math.min(W,Math.floor(sr/60));const d=new Float32Array(tmax+1);
+function yin(b,sr){const W=b.length>>1,tmin=Math.floor(sr/1300),tmax=Math.min(W,Math.floor(sr/60));const d=new Float32Array(tmax+1);
   for(let t=1;t<=tmax;t++){let s=0;for(let i=0;i<W;i++){const x=b[i]-b[i+t];s+=x*x}d[t]=s}
   let run=0,tau=-1;const cm=new Float32Array(tmax+1);cm[0]=1;
   for(let t=1;t<=tmax;t++){run+=d[t];cm[t]=run?d[t]*t/run:1}
-  for(let t=tmin;t<=tmax;t++)if(cm[t]<0.12){while(t+1<=tmax&&cm[t+1]<cm[t])t++;tau=t;break}
+  for(let t=tmin;t<=tmax;t++)if(cm[t]<0.15){while(t+1<=tmax&&cm[t+1]<cm[t])t++;tau=t;break}
   if(tau<0)return null;
   const a=cm[tau-1]||cm[tau],c2=cm[tau+1]||cm[tau],bb=cm[tau];const den=a+c2-2*bb;const sh=den?(a-c2)/(2*den):0;
   return sr/(tau+sh)}
 function micTick(){if(!mic)return;const b=mic.buf;mic.an.getFloatTimeDomainData(b);
   let r=0;for(let i=0;i<b.length;i++)r+=b[i]*b[i];r=Math.sqrt(r/b.length);
-  const thr=[.04,.025,.015,.009,.005][(S.set.sens||3)-1];
+  mic.tk++;
+  // de drempel past zich aan het achtergrondgeluid aan: de iPad-microfoon komt zonder automatische versterking zacht binnen
+  if(r<mic.nf*2)mic.nf=mic.nf*0.95+r*0.05;else mic.nf*=1.002;
+  const thr=Math.max([.008,.004,.002,.001,.0005][(S.set.sens||3)-1],mic.nf*2.5);
+  mic.lvl=Math.min(1,r/(thr*6));lvlUI();
   if(performance.now()<quietUntil){mic.floor=Math.min(mic.floor,r);return}
-  if(r<thr){mic.cand=null;mic.cnt=0;mic.armed=true;mic.floor=Math.min(mic.floor,r);hear(null);return}
-  if(!mic.armed&&r>mic.floor*2.2)mic.armed=true;
+  if(r<thr){mic.rise=false;mic.cand=null;mic.cnt=0;mic.armed=true;mic.floor=Math.min(mic.floor,r);hear(null);return}
+  if(!mic.armed&&r>mic.floor*2.2&&mic.tk-mic.lastT>4){mic.armed=true;mic.rise=true;mic.cand=null;mic.cnt=0}
   mic.floor=Math.min(mic.floor,r);
   const f=yin(b,AC.sampleRate);if(!f)return;
   const m=Math.round(69+12*Math.log2(f/440));if(m<36||m>96)return;
   if(m===mic.cand)mic.cnt++;else{mic.cand=m;mic.cnt=1}
   hear(m);
-  const need=speaking?5:2;
-  if((mic.armed&&mic.cnt>=need)||(m!==mic.last&&mic.cnt>=(speaking?7:4))){mic.armed=false;mic.floor=r;mic.last=m;onNote(m,'mic')}}
+  const need=speaking?5:mic.rise?3:2;
+  if((mic.armed&&mic.cnt>=need)||(m!==mic.last&&mic.cnt>=(speaking?7:4))){mic.armed=false;mic.floor=r;mic.last=m;mic.lastT=mic.tk;onNote(m,'mic')}}
 let heardM=null;
 function hear(m){heardM=m;hearUI()}
 function hearUI(){const on=heardM!=null;$('hear').classList.toggle('on',on);
